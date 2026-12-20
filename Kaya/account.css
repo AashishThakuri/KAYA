@@ -1,0 +1,338 @@
+/* KAYA customer account and sign-in */
+* { box-sizing:border-box; }
+body.account-page {
+  --paper:#fffdfc;
+  --muted:#665e58;
+  --thread:#b47b3f;
+  --wine:#7d2332;
+  --gutter:clamp(20px,5.5vw,72px);
+  --measure:min(1100px,100% - var(--gutter) * 2);
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100svh;
+  background:var(--paper);
+  color:var(--kaya-color-ink);
+  font:400 15px/1.5 var(--kaya-font-body);
+}
+.account-page :is(a,button,input):focus-visible {
+  outline:2px solid var(--wine);
+  outline-offset:4px;
+}
+.account-page button { cursor:pointer; }
+.account-page button:disabled {cursor:wait; opacity:.7;}
+.account-page a {color:inherit; text-decoration:none;}
+.account-page a:hover, .account-page .logout:hover {
+  color:var(--wine);
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+
+.account-header, .account-footer, .account-layout {
+  width:var(--measure);
+  margin-inline:auto;
+}
+.account-header, .account-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.account-header { padding-block:14px; }
+.account-header .brand .kaya-wordmark {
+  position:relative;
+  height:clamp(60px,5.4vw,76px);
+  width:auto;
+  aspect-ratio:520/380;
+}
+.account-header .brand .kaya-wordmark img {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:346.154%;
+  max-width:none;
+  height:auto;
+  transform:translate(-50%,-47.1%);
+}
+.account-page .shop-link {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  font-size:14px;
+  font-weight:600;
+  min-height:44px;
+  letter-spacing:0;
+}
+.account-page :is(.shop-link,.account-tabs) svg {
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+/* At 1100px, 12 × 77px + 11 × 16px. Photo spans six, form sits inside the other six. */
+.account-layout {
+  flex:1 0 auto;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:16px;
+  align-items:center;
+  padding-block:clamp(16px,3vh,40px) clamp(36px,5vh,72px);
+}
+.account-portrait {
+  grid-column:span 6;
+  position:relative;
+  width:100%;
+  height:clamp(478px,min(31vw + 244px,100svh - 280px),688px);
+  margin:0;
+  --frame:url(#portrait-arch);
+  --inset:8px;
+}
+.account-portrait > svg { position:absolute; }
+.account-portrait::before, .account-portrait::after, .account-portrait img {
+  position:absolute;
+  clip-path:var(--frame);
+}
+.account-portrait::before, .account-portrait::after {content:"";}
+.account-portrait::before {inset:0; background:var(--thread);}
+.account-portrait::after {inset:1px; background:var(--paper);}
+.account-portrait img {
+  z-index:1;
+  inset:var(--inset);
+  width:calc(100% - 2 * var(--inset));
+  height:calc(100% - 2 * var(--inset));
+  object-fit:cover;
+  object-position:50% 40%;
+}
+.account-content {
+  grid-column:span 6;
+  justify-self:end;
+  width:min(86%,424px);
+  margin-right:min(3vw,44px);
+  min-width:0;
+}
+.account-content .lotus {display:block; width:112px; margin:0 auto 12px; color:var(--thread);}
+.account-content #accountTitle {
+  margin:0;
+  text-align:center;
+  font:500 clamp(36px,3.3vw,48px)/1.18 var(--kaya-font-heading);
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+.account-tabs {
+  display:flex;
+  border-bottom:1px solid var(--kaya-color-border);
+  margin:22px 0 28px;
+}
+.account-tabs button {
+  position:relative;
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:10px 4px 12px;
+  min-height:48px;
+  font-size:15px;
+  font-weight:500;
+  border:none;
+  background:none;
+  color:var(--muted);
+}
+.account-tabs button:is(:hover,.active) {color:var(--wine);}
+.account-tabs button.active {font-weight:700;}
+.account-tabs button.active::after {
+  position:absolute;
+  bottom:-1px;
+  height:2px;
+  inset-inline:0;
+  content:"";
+  background:currentColor;
+}
+/* Keep the profile's space when switching to an empty or short list of orders. */
+.account-panes {display:grid; grid-template-columns:minmax(0,1fr);}
+.account-panes .section {grid-area:1 / 1; display:none;}
+.account-panes #profile:not(.active) {display:block; visibility:hidden;}
+.account-panes .section.active {display:block;}
+.account-content form {margin:0;}
+.account-content form > label {
+  display:block;
+  margin:18px 0 8px;
+  font-weight:600;
+  font-size:14px;
+}
+.account-content form > label:first-child {margin-top:0;}
+.account-content input {
+  width:100%;
+  min-height:50px;
+  border:1px solid #cfc5bc;
+  border-radius:var(--kaya-radius);
+  color:var(--kaya-color-ink);
+  background:#fff;
+  padding:12px 15px;
+  font-size:16px;
+  line-height:1.45;
+}
+.account-content input::placeholder {color:#726d67; opacity:1; font-size:14px;}
+.account-content input:disabled {color:var(--muted); background:#f4f0ec;}
+.account-content input:focus-visible {
+  border-color:var(--wine);
+  outline:1px solid var(--wine);
+  outline-offset:0;
+}
+.account-content button.primary, .account-content .browse {
+  display:flex;
+  width:100%;
+  align-items:center;
+  justify-content:center;
+  min-height:50px;
+  margin-top:26px;
+  border:0;
+  border-radius:var(--kaya-radius);
+  background:var(--kaya-color-button);
+  color:white;
+  padding:13px 18px;
+  font:600 15px/1.45 var(--kaya-font-body);
+}
+.account-content :is(button.primary,.browse):hover {
+  background:#193941;
+  text-decoration:none;
+  color:#fff;
+}
+.account-note, .signup-link {text-align:center; margin:18px 0 0;}
+.account-note p {font-size:13px; margin:0; color:var(--muted); text-wrap:pretty;}
+.account-note p:empty, .message:empty {display:none;}
+.account-content .logout, .account-content .toggle {
+  padding:0;
+  min-height:44px;
+  color:var(--wine);
+  background:none;
+  border:0;
+  font-size:14px;
+  font-weight:600;
+}
+.account-content .message {
+  font-size:14px;
+  line-height:1.5;
+  color:var(--wine);
+  margin:14px 0 0;
+  text-align:center;
+}
+.account-content .message[data-success] {color:#295c4c;}
+.account-content .order {
+  padding-block:20px;
+  border-bottom:1px solid var(--kaya-color-border);
+  font-variant-numeric:tabular-nums;
+}
+.account-content .order:first-child {padding-top:0;}
+.account-content .order-top {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+.account-content .status {font-size:14px; color:var(--wine); text-transform:capitalize;}
+.account-content .order p {margin:6px 0 0; font-size:14px; color:var(--muted);}
+.account-content .empty {margin:0; color:var(--muted); text-align:center; padding-block:18px;}
+.account-content #orders.active:has(#emptyOrders:not([hidden])) {display:flex; align-items:stretch;}
+.account-content #emptyOrders:not([hidden]) {width:100%; display:flex; flex-direction:column; justify-content:center;}
+.account-content #emptyOrders svg {width:50px; height:50px; align-self:center; color:var(--thread);}
+.account-content .browse {margin:12px 0 0;}
+.account-content #loginForm {margin-top:30px;}
+.password-wrap {position:relative;}
+.password-wrap input {padding-right:68px;}
+.account-content .toggle {position:absolute; top:50%; transform:translateY(-50%); right:6px; width:56px;}
+.account-content .forgot {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  width:fit-content;
+  margin-left:auto;
+  min-height:44px;
+  font-size:14px;
+}
+.account-content .signup-link {font-size:14px; color:var(--muted);}
+.account-content .signup-link a, .account-content .forgot {font-weight:600; color:var(--wine);}
+.account-content #loginButton {margin-top:8px;}
+.account-footer {padding:12px 0; border-top:1px solid var(--kaya-color-border);}
+.account-links {display:flex; align-items:center; gap:clamp(14px,2.5vw,28px);}
+.account-links a, .account-links button.cookie-consent-trigger, .account-footer small {
+  font:500 13px/1.5 var(--kaya-font-body);
+  color:var(--muted);
+  margin:0;
+  text-decoration:none;
+}
+.account-links a, .account-links button.cookie-consent-trigger:not([hidden]) {display:flex; align-items:center; min-height:44px;}
+.account-links button.cookie-consent-trigger:hover {color:var(--wine); text-decoration:underline; text-underline-offset:4px;}
+.account-page .cookie-consent-root .cookie-consent-banner {
+  position:static;
+  width:var(--measure);
+  margin:0 auto 20px;
+  box-shadow:none;
+}
+.account-page .cookie-consent-root .cookie-consent-banner:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:24px;
+}
+.account-page .cookie-consent-banner .cookie-consent-actions {grid-area:1 / 2 / 3 / 3; align-self:center; margin:0;}
+.account-page .cookie-consent-root .cookie-consent-banner [role="status"]:empty {display:none;}
+.account-page .cookie-consent-root .cookie-consent-banner :is(h2,p) {font-family:var(--kaya-font-body);}
+.account-page .cookie-consent-root .cookie-consent-banner h2 {font-size:16px; font-weight:600;}
+.account-page .cookie-consent-root .cookie-consent-banner p {font-size:13px; margin:0;}
+@media (prefers-reduced-motion:no-preference) {
+  .account-content :is(button,a,input) {transition:background-color .2s,color .2s,border-color .2s;}
+  .shop-link svg {transition:transform .2s;}
+  .shop-link:hover svg {transform:translateX(3px);}
+}
+@media (max-width:1000px) {
+  body.account-page {--gutter:4.5vw;}
+  .account-content {width:92%; margin-right:0;}
+  .account-content .lotus {width:96px;}
+  .account-page .cookie-consent-root .cookie-consent-banner:not([hidden]) {display:block;}
+  .account-page .cookie-consent-banner .cookie-consent-actions {margin-top:12px;}
+}
+@media (min-width:721px) and (max-height:800px) {
+  .account-header {padding-block:8px;}
+  .account-header .brand .kaya-wordmark {height:64px;}
+  .account-layout {padding-block:14px 24px;}
+  .account-portrait {height:clamp(466px,min(31vw + 244px,100svh - 218px),580px);}
+  .account-tabs {margin:16px 0 22px;}
+  .account-footer {padding-block:6px;}
+}
+@media (max-width:720px) {
+  body.account-page {--gutter:clamp(18px,5vw,32px);}
+  .account-header {padding-block:7px;}
+  .account-header .brand .kaya-wordmark {height:54px;}
+  .account-page .shop-link {font-size:13px; gap:8px;}
+  .account-layout {display:flex; flex-direction:column; gap:26px; justify-content:center; padding-block:10px 28px;}
+  .account-portrait {
+    height:clamp(142px,45vw,228px);
+    --frame:url(#portrait-wide);
+    --inset:5px;
+  }
+  .account-portrait img {object-position:50% 26%;}
+  .account-content {width:min(100%,424px);}
+  .account-content .lotus {display:none;}
+  .account-content #accountTitle {font-size:clamp(31px,7.5vw,38px);}
+  .account-tabs {margin:12px 0 22px;}
+  .account-tabs button {min-height:46px; font-size:14px; gap:7px;}
+  .account-content form > label {margin-top:16px; margin-bottom:6px;}
+  .account-content :is(input,button.primary) {min-height:48px;}
+  .account-content button.primary {margin-top:22px;}
+  .account-content #loginForm {margin-top:20px;}
+  .account-content .account-note p {font-size:13px;}
+  .account-footer {padding-block:6px;}
+}
+@media (max-width:720px) and (max-height:720px) {
+  .account-layout {gap:16px; padding-block:4px 18px;}
+  .account-portrait {height:clamp(114px,30vw,200px);}
+  .account-portrait img {object-position:50% 25%;}
+  .account-tabs {margin:6px 0 14px;}
+  .account-note {margin-top:12px;}
+}
+@media (max-width:370px) {
+  .account-footer {flex-direction:column-reverse; gap:0; padding-bottom:12px;}
+  .account-tabs:has(#securityTab) svg {display:none;}
+  .account-content .order-top {font-size:14px;}
+}
+

@@ -1,0 +1,2731 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAYA | Admin Dashboard</title>
+<script src="local-preview.js?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f5f2;color:#292521}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:7px;padding:10px 15px;background:#292521;color:white}
+button.secondary{background:#e9e4de;color:#292521}
+button.danger{background:#a83232}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd5cc;border-radius:7px;background:white}
+label{display:block;font-size:13px;font-weight:600;margin:13px 0 6px}
+.hidden{display:none!important}
+#loginScreen{max-width:400px;margin:100px auto;background:white;padding:30px;border-radius:12px;box-shadow:0 5px 30px #0001}
+#loginScreen h1{letter-spacing:3px;text-align:center}
+#loginScreen button{width:100%;margin-top:18px}
+#app{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#292521;color:white;padding:25px 17px;flex-shrink:0}
+.brand{font-size:25px;letter-spacing:4px;margin:5px 10px 35px}
+.nav button{display:block;width:100%;text-align:left;margin:7px 0;background:transparent;color:#ddd;padding:13px}
+.nav button.active,.nav button:hover{background:#51463d;color:white}
+.main{flex:1;padding:30px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.topbar h1{font-size:25px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:15px;margin-bottom:25px}
+.card,.panel{background:white;border:1px solid #eee8e2;border-radius:10px;padding:19px}
+.card small{color:#81766c}
+.card strong{display:block;font-size:27px;margin-top:9px}
+.panel{margin-bottom:20px}
+.panel h2{font-size:18px;margin:0 0 18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input{max-width:330px}
+.toolbar select{max-width:190px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eee;font-size:13px}
+th{color:#756a60;background:#faf9f7}
+.table-wrap{overflow-x:auto}
+.thumb{width:48px;height:55px;object-fit:cover;border-radius:5px;background:#eee}
+.actions{display:flex;gap:6px}
+.actions button{padding:7px 9px;font-size:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;gap:10px;margin-top:20px}
+#message{margin-bottom:15px;padding:12px;border-radius:7px;display:none}
+#message.error{display:block;background:#ffeded;color:#a22}
+#message.success{display:block;background:#e8f5e9;color:#246b35}
+.status{display:inline-block;padding:5px 8px;border-radius:5px;background:#eee;font-size:11px}
+.status.active{background:#e6f4e8;color:#286b38}
+.status.draft{background:#f5eee0;color:#866126}
+.muted{color:#81766c;font-size:13px}
+.zone-form{max-width:900px}
+.zone-actions{display:flex;gap:6px;flex-wrap:wrap}
+.zone-actions button{padding:7px 9px;font-size:12px}
+
+/* Product image gallery management */
+.product-gallery-manager{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:12px}
+.product-gallery-item{border:1px solid #e5ded6;border-radius:9px;padding:9px;background:#fff;min-width:0}
+.product-gallery-item.primary{border:2px solid #a75d43}
+.product-gallery-item img{width:100%;height:145px;object-fit:cover;border-radius:6px;background:#eee}
+.product-gallery-item .gallery-label{font-size:11px;font-weight:700;margin:8px 0;display:block}
+.product-gallery-item .gallery-actions{display:flex;gap:5px;flex-wrap:wrap}
+.product-gallery-item .gallery-actions button{font-size:11px;padding:7px 9px}
+.product-gallery-item .gallery-actions button:disabled{opacity:.4;cursor:not-allowed}
+.gallery-empty{padding:12px;border:1px dashed #d8d0c8;border-radius:7px;color:#81766c;font-size:13px}
+.variant-manager{border:1px solid #e8e1da;border-radius:9px;padding:12px;margin-top:8px}
+.variant-row{display:grid;grid-template-columns:1fr 1fr 110px auto;gap:8px;align-items:center;margin:8px 0}
+.variant-row input{min-width:0}
+.variant-row button{padding:9px 12px}
+.variant-heading{display:grid;grid-template-columns:1fr 1fr 110px auto;gap:8px;color:#756a60;font-size:12px;font-weight:700;padding:0 2px}
+@media(max-width:600px){.variant-row{grid-template-columns:1fr 1fr}.variant-row .variant-stock{grid-column:1}.variant-row button{grid-column:2;justify-self:start}.variant-heading{display:none}}
+
+@media(max-width:800px){
+#app{display:block}.sidebar{width:100%;padding:12px}
+.brand{margin:5px 10px 12px}
+.nav{display:flex;overflow:auto;gap:5px}
+.nav button{white-space:nowrap;width:auto;margin:0;padding:10px}
+.main{padding:16px}
+.cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:500px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.topbar{align-items:flex-start;flex-direction:column}}
+
+
+/* KAYA commerce dashboard visual refresh */
+:root{
+  --ink:#292b33;--muted:#858894;--line:#ececf0;--canvas:#f5f6f8;--paper:#ffffff;
+  --accent:#a66f59;--accent-soft:#f6ece7;--accent-deep:#83513f;--green:#3b8c69;
+  --green-soft:#eaf5ef;--amber:#bd8748;--amber-soft:#fbf2e5;--red:#bd6262;--red-soft:#f9ecec;
+}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--canvas);color:var(--ink);letter-spacing:-.01em}
+#app{min-height:100vh;align-items:stretch}
+.sidebar{position:sticky;top:0;height:100vh;width:248px;padding:27px 17px 20px;background:#fff;color:var(--ink);border-right:1px solid #e9e9ed;display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;margin:0 8px 33px;font-size:19px;font-weight:800;letter-spacing:3.2px;color:#252630}
+.brand:before{content:"K";display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--accent-soft);color:var(--accent-deep);font-size:18px;letter-spacing:0;font-family:Georgia,serif}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-caption{margin:14px 12px 5px;color:#a0a2aa;font-size:9px;font-weight:800;letter-spacing:1.35px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;margin:0;padding:10px 12px;border-radius:10px;background:transparent;color:#777984;font-size:13px;font-weight:600;transition:background .18s ease,color .18s ease}
+.nav button:before{width:18px;text-align:center;color:#989aa2;font-size:15px;font-weight:500}
+.nav button[data-page="overview"]:before{content:"⌂"}
+.nav button[data-page="products"]:before{content:"▦"}
+.nav button[data-page="categories"]:before{content:"◇"}
+.nav button[data-page="inventory"]:before{content:"▤"}
+.nav button[data-page="orders"]:before{content:"▧"}
+.nav button[data-page="delivery"]:before{content:"⌁"}
+.nav button[data-page="reports"]:before{content:"▥"}
+.nav button.active,.nav button:hover{background:#f7efeb;color:var(--accent-deep)}
+.nav button.active:before,.nav button:hover:before{color:var(--accent)}
+#logout{margin-top:auto!important;width:100%;border:1px solid var(--line);background:#fff;color:#6f717a;border-radius:10px;font-size:12px}
+#logout:hover{background:#f7f7f9}
+.main{padding:28px 34px 40px;min-width:0;max-width:1700px;width:calc(100% - 248px);margin:0 auto}
+.topbar{align-items:center;margin-bottom:28px;padding-bottom:19px;border-bottom:1px solid #e8e9ed}
+.topbar-title .eyebrow{margin:0 0 5px}
+.topbar h1{font-size:23px;font-weight:750;letter-spacing:-.7px;color:#292b33}
+.topbar-meta{display:flex;align-items:center;gap:12px}
+.topbar-date{font-size:12px;color:#777984;padding:9px 12px;border:1px solid #e9e9ed;border-radius:9px;background:#fff}
+.admin-chip{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:20px;background:#fff;border:1px solid #e9e9ed;color:#666975;font-size:11px;font-weight:650}
+.admin-dot{width:7px;height:7px;border-radius:50%;background:#5d9c7b}
+#message{margin-bottom:17px;border-radius:10px;font-size:13px}
+#loginScreen{margin:9vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 55px rgba(35,35,45,.08);padding:35px}
+#loginScreen h1{color:var(--accent-deep)}
+#loginForm button,.primary-button{background:var(--accent);color:#fff;border-radius:9px;font-weight:650;box-shadow:0 4px 12px rgba(166,111,89,.18)}
+#loginForm button:hover,.primary-button:hover{background:var(--accent-deep)}
+button{border-radius:8px;font-weight:600;transition:background .18s ease,transform .18s ease}
+button:active{transform:translateY(1px)}
+button.secondary{background:#f1f1f4;color:#555863;border:1px solid #e9e9ed}
+button.secondary:hover{background:#e9e9ee}
+button.danger{background:#fbefef;color:#a44b4b;border:1px solid #f3dddd}
+input,textarea,select{border-color:#e4e5e9;border-radius:8px;color:#383a43;background:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(166,111,89,.16);border-color:#c99a86}
+label{color:#555863}
+.panel,.card,.dashboard-panel{background:#fff;border:1px solid #ebecf0;border-radius:14px;box-shadow:0 3px 14px rgba(30,32,42,.025)}
+.panel{padding:21px;margin-bottom:18px}
+.panel h2,.panel h3{color:#30323b}
+.cards{gap:15px}
+.card{padding:19px}
+.card small,.muted{color:#858894}
+.card strong{color:#292b33}
+th{background:#fafafd;color:#888b96;font-size:10px;text-transform:uppercase;letter-spacing:.55px}
+th,td{border-bottom:1px solid #f0f0f3;padding:13px 11px}
+td{color:#4d505a}
+.status{border-radius:20px;padding:5px 9px;font-weight:650}
+.status.active{background:var(--green-soft);color:var(--green)}
+.status.draft{background:var(--amber-soft);color:#a7763d}
+.thumb{border-radius:8px}
+.eyebrow{margin:0 0 6px;color:#a0a2aa;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.overview-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:4px 0 20px}
+.overview-intro h2{font-size:23px;line-height:1.2;margin:0 0 7px;letter-spacing:-.65px}
+.overview-intro p:not(.eyebrow){font-size:13px;color:#858894;margin:0}
+.overview-intro-actions{display:flex;align-items:center;gap:10px}
+.overview-date{font-size:11px;color:#777984;white-space:nowrap}
+.primary-button{padding:10px 14px;font-size:12px;white-space:nowrap}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}
+.metric-card{min-height:138px;padding:17px 18px;background:#fff;border:1px solid #ebecf0;border-radius:14px;box-shadow:0 3px 14px rgba(30,32,42,.025)}
+.metric-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.metric-icon{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#f5f0ed;color:var(--accent-deep);font-size:16px;font-weight:700}
+.metric-label{font-size:9px;letter-spacing:1px;color:#a0a2aa;font-weight:800}
+.metric-card>strong{display:block;font-size:25px;line-height:1.15;letter-spacing:-.8px;color:#292b33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric-revenue>strong{font-size:22px}
+.metric-description{display:block;margin-top:5px;color:#858894;font-size:11px}
+.dashboard-grid{display:grid;gap:16px;margin-bottom:16px}
+.dashboard-grid-top{grid-template-columns:minmax(0,1.7fr) minmax(270px,.9fr)}
+.dashboard-grid-bottom{grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr)}
+.dashboard-panel{padding:20px;min-width:0}
+.section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.section-heading h3{font-size:16px;margin:0 0 4px;letter-spacing:-.3px}
+.panel-subtitle{margin:0;color:#92949d;font-size:11px}
+.chart-legend{display:flex;align-items:center;gap:6px;color:#858894;font-size:10px;white-space:nowrap;padding-top:9px}
+.chart-legend i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.overview-chart-wrap{height:225px;position:relative}
+.inventory-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:5px 0 13px}
+.inventory-summary>div{display:flex;flex-direction:column;gap:4px;padding:12px;background:#fafafd;border:1px solid #f0f0f3;border-radius:10px;color:#858894;font-size:10px}
+.inventory-number{font-size:23px;font-weight:750;color:var(--amber);line-height:1}
+.inventory-number-alert{color:var(--red)}
+.attention-list{display:flex;flex-direction:column;gap:9px;min-height:100px}
+.attention-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #f0f0f3}
+.attention-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
+.attention-copy strong{font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attention-copy span{font-size:10px;color:#92949d}
+.stock-pill{font-size:9px;font-weight:750;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.stock-low{background:var(--amber-soft);color:#a7763d}
+.stock-out{background:var(--red-soft);color:#b25858}
+.empty-note{font-size:11px;color:#92949d;line-height:1.6}
+.text-action{padding:5px 0;background:transparent;color:var(--accent-deep);font-size:11px;font-weight:700}
+.text-action:hover{background:transparent;color:#633a2d}
+.text-action span{font-size:15px;margin-left:3px}
+.dashboard-table-wrap{overflow-x:auto}
+.dashboard-table{min-width:610px}
+.dashboard-table th{white-space:nowrap;padding-top:10px;padding-bottom:10px}
+.dashboard-table td{font-size:11px;white-space:nowrap}
+.dashboard-table td strong{font-size:11px}
+.table-view-button{background:#f6efeb;color:var(--accent-deep);padding:6px 9px;font-size:10px}
+.order-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#f1f1f4;color:#696c76;font-size:9px;font-weight:700;text-transform:capitalize}
+.status-pending{background:var(--amber-soft);color:#a7763d}
+.status-processing,.status-shipped{background:#edf1fa;color:#6176a4}
+.status-delivered{background:var(--green-soft);color:var(--green)}
+.status-cancelled,.status-rejected{background:var(--red-soft);color:#b25858}
+.empty-cell{text-align:center;color:#92949d;padding:25px}
+.best-seller-list{display:flex;flex-direction:column}
+.best-seller-item{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f0f0f3}
+.best-seller-rank{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:#f7f0ec;color:var(--accent-deep);font-size:10px;font-weight:800}
+.best-seller-name{flex:1;min-width:0;font-size:11px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.best-seller-item>strong{font-size:11px;white-space:nowrap}
+.best-seller-item small{font-size:9px;color:#92949d;font-weight:500}
+#reportsPage>h2{margin-top:4px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.stat-card{padding:15px;background:#fff;border:1px solid #ebecf0;border-radius:12px}
+.stat-card h3{font-size:11px;color:#858894;font-weight:600}
+.stat-card p{font-size:19px;font-weight:750;color:#292b33}
+.variant-manager{background:#fafafd;border-color:#ebecf0;padding:15px}
+.variant-row{grid-template-columns:minmax(100px,1fr) minmax(120px,1fr) 120px 82px;gap:9px}
+.variant-heading{grid-template-columns:minmax(100px,1fr) minmax(120px,1fr) 120px 82px}
+.product-gallery-item{border-radius:11px;border-color:#ebecf0}
+@media(max-width:1100px){.main{padding:24px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid-top,.dashboard-grid-bottom{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){#app{display:block}.sidebar{position:relative;width:100%;height:auto;padding:14px 15px 12px;border-right:0;border-bottom:1px solid #e9e9ed}.brand{margin:0 8px 12px}.nav{display:flex;flex-direction:row;overflow:auto;gap:5px}.nav-caption{display:none}.nav button{white-space:nowrap;width:auto;min-height:38px;padding:8px 11px}.nav button:before{display:none}#logout{margin-top:12px!important;width:auto;align-self:flex-start}.main{width:100%;padding:21px 18px 32px}.topbar{margin-bottom:22px}}
+@media(max-width:560px){.topbar{align-items:flex-start;flex-direction:column}.topbar-meta{width:100%;justify-content:space-between}.overview-intro{align-items:flex-start;flex-direction:column}.overview-intro-actions{width:100%;justify-content:space-between}.metric-grid{gap:10px}.metric-card{padding:14px;min-height:128px}.metric-card>strong{font-size:21px}.metric-revenue>strong{font-size:18px}.dashboard-panel{padding:15px}.overview-chart-wrap{height:200px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.variant-row{grid-template-columns:1fr 1fr}.variant-row .variant-stock{grid-column:1}.variant-row button{grid-column:2;justify-self:start}.variant-heading{display:none}}
+
+
+/* KAYA — premium atelier admin visual system */
+:root{
+  --ink:#292126;--muted:#82777a;--line:#e7ddd5;--canvas:#f4f0ea;--paper:#fffdf9;
+  --plum:#38232c;--plum-2:#50333e;--wine:#633342;--wine-soft:#f2e9e8;
+  --gold:#b59a72;--gold-soft:#f5efe5;--green:#527d68;--green-soft:#edf3ee;
+  --amber:#9b7446;--amber-soft:#f6f0e6;--red:#a45454;--red-soft:#f7eded;
+}
+*{box-sizing:border-box}
+body{font-family:'Manrope','Avenir Next',Avenir,Helvetica,Arial,sans-serif;background:var(--canvas);color:var(--ink);letter-spacing:0;font-size:13px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:2px;padding:10px 15px;background:var(--wine);color:#fff;font-size:12px;font-weight:700;letter-spacing:.01em;transition:background .18s,border-color .18s,color .18s}
+button:hover{background:var(--plum-2)}
+button:active{transform:translateY(1px)}
+button.secondary{background:transparent;color:var(--plum);border-color:#d8cbc2}
+button.secondary:hover{background:var(--gold-soft);border-color:#c7b18e}
+button.danger{background:var(--red-soft);color:var(--red);border-color:#ead4d4}
+button.danger:hover{background:#f0dddd}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ddd2c9;border-radius:2px;background:var(--paper);color:var(--ink);font-size:13px;transition:border-color .18s,box-shadow .18s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(181,154,114,.12)}
+label{display:block;font-size:11px;font-weight:700;color:#62565a;margin:15px 0 7px;letter-spacing:.035em}
+.hidden{display:none!important}
+#loginScreen{max-width:410px;margin:9vh auto;background:var(--paper);padding:42px 40px;border:1px solid var(--line);border-radius:2px;box-shadow:0 18px 55px rgba(50,32,39,.06)}
+#loginScreen h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:39px;line-height:1;margin:0 0 8px;letter-spacing:.19em;text-align:center;color:var(--plum);font-weight:600}
+#loginScreen p{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)!important}
+#loginScreen label{margin-top:18px}
+#loginScreen button{width:100%;margin-top:20px;padding:13px;text-transform:uppercase;letter-spacing:.12em}
+#app{display:flex;min-height:100vh;align-items:stretch}
+.sidebar{position:sticky;top:0;height:100vh;width:258px;flex:0 0 258px;padding:34px 18px 22px;background:var(--plum);color:#f8f1e9;border:0;display:flex;flex-direction:column;z-index:5}
+.brand{position:relative;display:flex;align-items:center;gap:13px;margin:0 8px 57px;color:#fffaf2;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:600;letter-spacing:.18em;line-height:1}
+.brand:before{content:'K';display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid rgba(198,174,133,.72);border-radius:50%;background:transparent;color:#c6ae85;font-size:21px;letter-spacing:0;font-family:'Cormorant Garamond',Georgia,serif}
+.brand:after{content:'WOMEN’S ETHNIC WEAR  /  ADMIN';position:absolute;left:53px;top:31px;color:#bca9a0;font:600 8px/1.2 'Manrope',sans-serif;letter-spacing:.14em;white-space:nowrap}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav-caption{margin:13px 12px 7px;color:#a99391;font-size:9px;font-weight:800;letter-spacing:.19em}
+.nav button{display:flex;align-items:center;gap:13px;min-height:43px;width:100%;margin:0;padding:10px 12px;border:0;border-left:2px solid transparent;border-radius:1px;background:transparent;color:#d7c9c4;text-align:left;font-size:12px;font-weight:600;letter-spacing:.01em}
+.nav button:before{width:18px;flex:0 0 18px;text-align:center;color:#c5a982;font-family:Georgia,serif;font-size:15px;font-weight:400}
+.nav button[data-page="overview"]:before{content:"⌂"}
+.nav button[data-page="products"]:before{content:"◇"}
+.nav button[data-page="categories"]:before{content:"▱"}
+.nav button[data-page="inventory"]:before{content:"▤"}
+.nav button[data-page="orders"]:before{content:"≡"}
+.nav button[data-page="delivery"]:before{content:"⌁"}
+.nav button[data-page="reports"]:before{content:"▥"}
+.nav button.active,.nav button:hover{border-left-color:var(--gold);background:rgba(255,255,255,.075);color:#fffaf4}
+.nav button.active:before,.nav button:hover:before{color:#ddc49e}
+#logout{width:100%;margin-top:auto!important;padding:11px 12px;border:1px solid #6d5860;border-radius:1px;background:transparent;color:#eadeda;text-align:left;font-size:11px;letter-spacing:.06em}
+#logout:hover{background:rgba(255,255,255,.08);border-color:#a78a84}
+.main{flex:1;width:calc(100% - 258px);max-width:1750px;min-width:0;margin:0 auto;padding:31px 42px 48px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:29px;padding-bottom:19px;border-bottom:1px solid #ded3ca}
+.topbar-title .eyebrow{margin:0 0 5px}
+.topbar h1{margin:0;color:var(--plum);font-family:'Cormorant Garamond',Georgia,serif;font-size:31px;font-weight:600;letter-spacing:.005em;line-height:1}
+.topbar-meta{display:flex;align-items:center;gap:11px}
+.topbar-date{padding:9px 12px;border:1px solid #ded3ca;border-radius:1px;background:rgba(255,253,249,.72);color:#70656a;font-size:10px;letter-spacing:.04em}
+.admin-chip{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #ded3ca;border-radius:1px;background:var(--paper);color:#65595d;font-size:10px;font-weight:700;letter-spacing:.03em}
+.admin-dot{width:6px;height:6px;border-radius:50%;background:#78927d}
+#message{margin:0 0 17px;padding:11px 13px;border-radius:1px;font-size:12px}
+#message.error{background:var(--red-soft);color:var(--red);border:1px solid #ead4d4}
+#message.success{background:var(--green-soft);color:var(--green);border:1px solid #d7e5db}
+.eyebrow{margin:0 0 7px;color:#9a806d;font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.overview-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:3px 0 23px}
+.overview-intro h2{margin:0 0 7px;color:var(--plum);font-family:'Cormorant Garamond',Georgia,serif;font-size:39px;line-height:.98;font-weight:600;letter-spacing:-.015em}
+.overview-intro p:not(.eyebrow){margin:0;color:#82777a;font-size:12px;line-height:1.6}
+.overview-intro-actions{display:flex;align-items:center;gap:15px}
+.overview-date{font-size:10px;color:#8a7d7d;white-space:nowrap;letter-spacing:.04em}
+.primary-button{padding:12px 17px;background:var(--wine);border:1px solid var(--wine);border-radius:1px;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;box-shadow:none}
+.primary-button:hover{background:var(--plum);border-color:var(--plum)}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+.metric-card{min-height:137px;padding:17px 19px 18px;background:var(--paper);border:1px solid var(--line);border-top:2px solid #b59a72;border-radius:1px;box-shadow:none}
+.metric-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.metric-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #e0d4c4;border-radius:50%;background:transparent;color:var(--wine);font-family:Georgia,serif;font-size:13px;font-weight:600}
+.metric-label{color:#9c8b84;font-size:8px;font-weight:800;letter-spacing:.18em}
+.metric-card>strong{display:block;overflow:hidden;color:var(--plum);font-family:'Cormorant Garamond',Georgia,serif;font-size:32px;font-weight:600;line-height:1.05;letter-spacing:0;text-overflow:ellipsis;white-space:nowrap}
+.metric-revenue>strong{font-size:27px}
+.metric-description{display:block;margin-top:6px;color:#94898a;font-size:10px;letter-spacing:.015em}
+.dashboard-grid{display:grid;gap:15px;margin-bottom:15px}
+.dashboard-grid-top{grid-template-columns:minmax(0,1.72fr) minmax(275px,.88fr)}
+.dashboard-grid-bottom{grid-template-columns:minmax(0,1.65fr) minmax(270px,.85fr)}
+.dashboard-panel,.panel,.card{min-width:0;padding:21px;background:var(--paper);border:1px solid var(--line);border-radius:1px;box-shadow:none}
+.dashboard-panel{padding:21px 22px}
+.panel{margin-bottom:16px}
+.panel h2,.panel h3,.dashboard-panel h3{margin:0 0 12px;color:var(--plum);font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;letter-spacing:0;line-height:1.1}
+.panel p{color:#81767a;font-size:12px;line-height:1.6}
+.section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.section-heading h3{margin:0 0 5px;font-size:25px}
+.panel-subtitle{margin:0;color:#94898a;font-size:10px;line-height:1.5}
+.chart-legend{display:flex;align-items:center;gap:7px;padding-top:8px;color:#81767a;font-size:9px;white-space:nowrap}
+.chart-legend i{width:7px;height:7px;border-radius:50%;background:var(--wine)}
+.overview-chart-wrap{position:relative;height:225px}
+.inventory-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:7px 0 14px}
+.inventory-summary>div{display:flex;flex-direction:column;gap:6px;padding:13px;background:#faf6f0;border:1px solid #eee4d9;border-radius:1px;color:#8c7f7b;font-size:9px;letter-spacing:.04em;text-transform:uppercase}
+.inventory-number{color:var(--amber);font-family:'Cormorant Garamond',Georgia,serif;font-size:29px;font-weight:600;line-height:1}
+.inventory-number-alert{color:var(--red)}
+.attention-list{display:flex;flex-direction:column;gap:10px;min-height:100px}
+.attention-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid #eee7e0}
+.attention-copy{display:flex;flex-direction:column;min-width:0;gap:4px}
+.attention-copy strong{overflow:hidden;color:#3a3034;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.attention-copy span{color:#95898a;font-size:9px}
+.stock-pill{padding:5px 8px;border-radius:1px;font-size:8px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.stock-low{background:var(--amber-soft);color:#8f693c}
+.stock-out{background:var(--red-soft);color:#a45454}
+.empty-note{color:#95898a;font-size:10px;line-height:1.7}
+.text-action{padding:5px 0;background:transparent;color:var(--wine);font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.text-action:hover{background:transparent;color:#3d202a}
+.text-action span{margin-left:4px;font-size:14px}
+.dashboard-table-wrap,.table-wrap{overflow-x:auto}
+.dashboard-table{min-width:610px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 11px;border-bottom:1px solid #eee7e0;font-size:11px}
+th{background:#faf7f2;color:#92847d;font-size:8px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}
+td{color:#5d5255}
+.dashboard-table th{padding-top:10px;padding-bottom:10px}
+.dashboard-table td{font-size:10px;white-space:nowrap}
+.dashboard-table td strong{font-size:10px;color:#392e32}
+.table-view-button{padding:6px 9px;background:var(--gold-soft);color:var(--wine);font-size:9px}
+.order-status{display:inline-block;padding:5px 8px;border-radius:1px;background:#f1eeea;color:#756a6b;font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.status-pending{background:var(--amber-soft);color:#8e6a43}
+.status-processing,.status-shipped{background:#edf0f4;color:#5f7088}
+.status-delivered{background:var(--green-soft);color:var(--green)}
+.status-cancelled,.status-rejected{background:var(--red-soft);color:var(--red)}
+.empty-cell{text-align:center;padding:25px;color:#938788}
+.best-seller-list{display:flex;flex-direction:column}
+.best-seller-item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #eee7e0}
+.best-seller-rank{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border:1px solid #e4d7c8;border-radius:50%;background:transparent;color:var(--wine);font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;font-weight:600}
+.best-seller-name{flex:1;min-width:0;overflow:hidden;color:#3b3034;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.best-seller-item>strong{color:var(--plum);font-size:10px;white-space:nowrap}
+.best-seller-item small{color:#988b88;font-size:9px;font-weight:500}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.stat-card{padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:1px}
+.stat-card h3{margin:0 0 8px;color:#8a7c7b;font:700 9px 'Manrope',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.stat-card p{margin:0;color:var(--plum);font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:600}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:15px}
+.toolbar input{max-width:330px}
+.toolbar select{max-width:190px}
+.thumb{width:48px;height:55px;object-fit:cover;border-radius:1px;background:#eee7e0}
+.actions,.zone-actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button,.zone-actions button{padding:7px 9px;font-size:9px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;margin-top:20px}
+.status{display:inline-block;padding:5px 9px;border:1px solid #e6ded6;border-radius:1px;background:#f4f0eb;color:#76696a;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.status.active{background:var(--green-soft);border-color:#dbe7dc;color:var(--green)}
+.status.draft{background:var(--amber-soft);border-color:#eadfcd;color:#8d6b43}
+.muted{color:#938789;font-size:11px;line-height:1.6}
+.zone-form{max-width:950px}
+.product-gallery-manager{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:11px;margin-top:12px}
+.product-gallery-item{min-width:0;padding:9px;border:1px solid var(--line);border-radius:1px;background:#fffdf9}
+.product-gallery-item.primary{border:1px solid var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.product-gallery-item img{width:100%;height:145px;object-fit:cover;border-radius:1px;background:#eee7e0}
+.product-gallery-item .gallery-label{display:block;margin:8px 0;color:#59494c;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.product-gallery-item .gallery-actions{display:flex;gap:5px;flex-wrap:wrap}
+.product-gallery-item .gallery-actions button{padding:6px 8px;font-size:8px}
+.product-gallery-item .gallery-actions button:disabled{opacity:.35;cursor:not-allowed}
+.gallery-empty{padding:13px;border:1px dashed #d8c9bd;border-radius:1px;color:#8c7f7b;font-size:11px}
+.variant-manager{margin-top:8px;padding:14px;border:1px solid var(--line);border-radius:1px;background:#faf7f2}
+.variant-row{display:grid;grid-template-columns:minmax(100px,1fr) minmax(120px,1fr) 120px 82px;gap:9px;align-items:center;margin:8px 0}
+.variant-row input{min-width:0}
+.variant-row button{padding:8px 10px}
+.variant-heading{display:grid;grid-template-columns:minmax(100px,1fr) minmax(120px,1fr) 120px 82px;gap:9px;padding:0 2px;color:#93837c;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:1100px){.main{padding:25px 26px 40px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid-top,.dashboard-grid-bottom{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){#app{display:block}.sidebar{position:relative;width:100%;height:auto;padding:17px 15px 12px;border:0}.brand{margin:0 8px 22px}.nav{display:flex;flex-direction:row;gap:4px;overflow-x:auto}.nav-caption{display:none}.nav button{width:auto;min-height:38px;padding:8px 10px;white-space:nowrap}.nav button:before{display:none}#logout{width:auto;align-self:flex-start;margin-top:12px!important}.main{width:100%;padding:22px 18px 32px}.topbar{margin-bottom:22px}}
+@media(max-width:560px){#loginScreen{margin:7vh 16px;padding:33px 25px}.topbar{align-items:flex-start;flex-direction:column}.topbar-meta{width:100%;justify-content:space-between}.overview-intro{align-items:flex-start;flex-direction:column}.overview-intro h2{font-size:34px}.overview-intro-actions{width:100%;justify-content:space-between}.metric-grid{gap:9px}.metric-card{min-height:124px;padding:14px}.metric-card>strong{font-size:27px}.metric-revenue>strong{font-size:22px}.dashboard-panel,.panel{padding:15px}.overview-chart-wrap{height:195px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.variant-row{grid-template-columns:1fr 1fr}.variant-row .variant-stock{grid-column:1}.variant-row button{grid-column:2;justify-self:start}.variant-heading{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* KAYA design system */
+body,button,input,textarea,select{font-family:'DM Sans',sans-serif}
+.brand,.brand:before,#loginScreen h1,.topbar h1,.overview-intro h2,.panel h2,.panel h3,.dashboard-panel h3{font-family:'Newsreader',Georgia,serif;font-weight:400;letter-spacing:0}
+.brand{font-size:24px;letter-spacing:.06em}
+.brand:before{font-size:21px}
+.overview-intro h2{font-size:36px;line-height:1.08}
+.nav button{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;letter-spacing:0}
+.metric-card>strong,.inventory-number,.stat-card p{font-family:'DM Sans',sans-serif;font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:-.02em}
+.metric-card>strong{font-size:26px}
+.eyebrow,.metric-label,.metric-description,.panel-subtitle,.chart-legend,.status,.order-status,.stock-pill,.empty-note,.topbar-date,.admin-chip,.overview-date,.inventory-summary>div,.attention-copy span,.best-seller-item small,.variant-heading,.stat-card h3{letter-spacing:0;text-transform:none}
+:root{--ink:#2b2523;--muted:#6b6158;--wine:#6e3044;--plum:#38232c;--gold:#806344;--canvas:#f8f5ef;--paper:#fff;--line:#e5ddd2}
+body{font-size:14px}
+input,select,textarea{min-height:48px;font-size:16px}
+button{min-height:44px;font-size:14px;letter-spacing:0;text-transform:none}
+.nav button,#logout,.primary-button,.text-action,.actions button,.zone-actions button,.table-view-button,#loginScreen button,.product-gallery-item .gallery-actions button{font-size:14px;letter-spacing:0;text-transform:none}
+th,label,.eyebrow,.nav-caption,.brand:after,.metric-label,.metric-description,.panel-subtitle,.chart-legend,.status,.order-status,.stock-pill,.empty-note,.topbar-date,.admin-chip,.overview-date,.inventory-summary>div,.attention-copy span,.best-seller-item small,.stat-card h3,.variant-heading,.product-gallery-item .gallery-label{font-size:12px;letter-spacing:.02em}
+td,.dashboard-table td,.dashboard-table td strong,.attention-copy strong,.best-seller-name,.best-seller-item>strong,.muted,.panel p,.overview-intro p:not(.eyebrow),#loginScreen p{font-size:14px}
+td,.muted,th,.metric-label,.metric-description,.panel-subtitle,.empty-note,.attention-copy span{color:var(--muted)}
+[data-jump]{cursor:pointer;transition:border-color .18s}
+[data-jump]:hover{border-color:var(--wine)}
+[data-jump]:focus-visible,button:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+@media(max-width:800px){.sidebar{position:static}.nav{position:static}.brand:after{font-size:10px}}
+/* Phones: each table row becomes a card */
+@media(max-width:640px){
+ table,.dashboard-table{min-width:0}
+ table,tbody,tr,td{display:block;width:100%}
+ thead{display:none}
+ tr{border:1px solid var(--line);margin-bottom:12px;padding:6px 12px;background:#fff}
+ td,.dashboard-table td{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;text-align:right;white-space:normal}
+ td[data-label]:before{content:attr(data-label);font-weight:700;font-size:12px;text-align:left}
+ tr td:last-child{border-bottom:0}
+}
+</style>
+<link rel="icon" type="image/svg+xml" sizes="any" href="kaya-tab.svg">
+<style>
+.nav button:before,.nav button[data-page]:before{content:""!important;display:inline-block!important;width:18px;height:18px;flex:0 0 18px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.nav button[data-page="overview"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M4%2011%2012%204l8%207v9H4z%22/%3E%3C/svg%3E")}
+.nav button[data-page="products"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M5%208h14l-1%2012H6L5%208z%22/%3E%3Cpath%20d%3D%22M9%209V7a3%203%200%200%201%206%200v2%22/%3E%3C/svg%3E")}
+.nav button[data-page="categories"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M4%204h7v7H4zM13%204h7v7h-7zM4%2013h7v7H4zM13%2013h7v7h-7z%22/%3E%3C/svg%3E")}
+.nav button[data-page="inventory"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M4%208l8-4%208%204v8l-8%204-8-4zM4%208l8%204%208-4M12%2012v8%22/%3E%3C/svg%3E")}
+.nav button[data-page="orders"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M6%203h12v18l-3-2-3%202-3-2-3%202zM9%208h6M9%2012h6%22/%3E%3C/svg%3E")}
+.nav button[data-page="delivery"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M3%206h11v10H3zM14%2010h4l3%203v3h-7%22/%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2218%22%20r%3D%221.5%22/%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2218%22%20r%3D%221.5%22/%3E%3C/svg%3E")}
+.nav button[data-page="reports"]{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%3Cpath%20d%3D%22M5%2020v-8M12%2020V5M19%2020v-11%22/%3E%3C/svg%3E")}
+</style>
+<link rel="stylesheet" href="sayuri-editorial.css">
+<link rel="stylesheet" href="kaya-ui-polish.css">
+<style>
+/* KAYA admin art direction: paper, ink and a measured atelier rhythm. */
+body.page-admin{--admin-paper:#f8f5ef;--admin-surface:#fffdf9;--admin-ink:#282521;--admin-muted:#756b61;--admin-line:#e8e1d7;--admin-accent:#a75d43;background:var(--admin-paper);color:var(--admin-ink);font-family:'DM Sans',Arial,sans-serif;font-size:14px;letter-spacing:0}
+.page-admin #app{background:var(--admin-paper)}
+.page-admin .sidebar{width:240px;flex-basis:240px;padding:32px 18px 22px;background:#302c28;color:#f8f5ef;border:0}
+.page-admin .brand::before,.page-admin .brand::after{content:none}
+.page-admin .nav{gap:3px}
+.page-admin .nav-caption{margin:17px 11px 5px;color:#b7aaa0;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:none}
+.page-admin .nav button{min-height:38px;padding:8px 11px;border-radius:5px;color:#ded6cf;font:500 13px 'DM Sans',sans-serif}
+.page-admin .nav button:before{color:#c2a47c}
+.page-admin .nav button.active,.page-admin .nav button:hover{background:#48403a;color:#fffdf9}
+.page-admin #logout{min-height:38px;margin-top:auto!important;border-color:#62564e;background:transparent;color:#e8dfd6;font:500 12px 'DM Sans',sans-serif}
+.page-admin .main{width:calc(100% - 240px);max-width:1600px;padding:30px 38px 48px}
+.page-admin .topbar{margin-bottom:30px;padding-bottom:18px;border-color:var(--admin-line)}
+.page-admin .topbar h1,.page-admin .overview-intro h2{color:var(--admin-ink);font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:0}
+.page-admin .topbar h1{font-size:28px;line-height:1.15}
+.page-admin .overview-intro{margin:0 0 22px}
+.page-admin .overview-intro h2{font-size:34px;line-height:1.1}
+.page-admin .eyebrow,.page-admin .nav-caption{color:var(--admin-muted);font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none}
+.page-admin .metric-grid{gap:12px;margin-bottom:18px}
+.page-admin .metric-card{min-height:112px;padding:16px;background:var(--admin-surface);border:1px solid var(--admin-line);border-radius:7px;box-shadow:none}
+.page-admin button.metric-card{width:100%;color:var(--admin-ink);text-align:left;cursor:default}
+.page-admin button.metric-card:hover,.page-admin button.metric-card:active{transform:none;background:var(--admin-surface)}
+.page-admin button.metric-card:focus-visible{outline:2px solid var(--admin-accent);outline-offset:2px}
+.page-admin .metric-icon{border:1px solid #e7d9c8;border-radius:50%;background:transparent;color:var(--admin-accent)}
+.page-admin .metric-label{color:var(--admin-muted);font-size:11px;font-weight:500;letter-spacing:0}
+.page-admin .metric-card>strong,.page-admin .inventory-number,.page-admin .stat-card p{color:var(--admin-ink);font:500 26px/1.1 'DM Sans',Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.page-admin .metric-description,.page-admin .panel-subtitle{color:var(--admin-muted);font-size:12px;letter-spacing:0}
+.page-admin .dashboard-grid{gap:14px;margin-bottom:14px}
+.page-admin .dashboard-grid-top{grid-template-columns:minmax(0,1.8fr) minmax(250px,.8fr)}
+.page-admin .dashboard-grid-bottom{grid-template-columns:minmax(0,1.7fr) minmax(260px,.85fr)}
+.page-admin .dashboard-panel,.page-admin .panel{padding:19px;background:var(--admin-surface);border:1px solid var(--admin-line);border-radius:7px;box-shadow:none}
+.page-admin .section-heading h3,.page-admin .panel h2,.page-admin .panel h3{color:var(--admin-ink);font:500 21px/1.2 'Playfair Display',Georgia,serif;letter-spacing:0}
+.page-admin .overview-chart-wrap{height:235px}
+.page-admin .inventory-summary>div{background:#faf7f1;border-color:var(--admin-line);border-radius:5px}
+.page-admin .attention-item,.page-admin .best-seller-item{border-color:var(--admin-line)}
+.page-admin .best-seller-rank{border-radius:50%;background:#f5efe5;color:var(--admin-accent)}
+.page-admin th{background:#f5f0e8;color:var(--admin-muted);font-size:10px;letter-spacing:.04em;text-transform:none}
+.page-admin td,.page-admin th{border-color:var(--admin-line)}
+.page-admin button{border-radius:5px;font-family:'DM Sans',Arial,sans-serif;font-weight:500;letter-spacing:0;text-transform:none}
+.page-admin .primary-button{background:var(--admin-accent);box-shadow:none}
+.page-admin .text-action{background:transparent;color:var(--admin-accent)}
+.page-admin input,.page-admin textarea,.page-admin select{border-radius:5px;background:var(--admin-surface)}
+.page-admin .products-panel{container:product-list / inline-size}
+.page-admin .product-toolbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 180px max-content max-content;align-items:stretch}
+.page-admin .product-toolbar :is(input,select){width:100%;min-width:0;max-width:none}
+.page-admin #addProduct{min-height:46px;white-space:nowrap}
+.page-admin .product-browser summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:46px;height:100%;padding:11px 15px;border:1px solid var(--admin-line);background:var(--admin-surface);color:var(--admin-ink);font:500 14px 'DM Sans',Arial,sans-serif}
+.page-admin .product-browser summary::-webkit-details-marker{display:none}
+.page-admin .product-browser summary:after{content:'⌄';color:var(--admin-accent)}
+.page-admin .product-browser[open] summary:after{content:'⌃'}
+.page-admin .product-browser summary:focus-visible,.page-admin .product-browser-menu :focus-visible{outline:3px solid #b98a59;outline-offset:2px}
+.page-admin .product-browser-menu{position:absolute;z-index:20;top:calc(100% + 8px);right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(460px,100%);padding:14px;background:#fff;border:1px solid var(--admin-line);box-shadow:0 12px 30px #2119151c;border-radius:6px}
+.page-admin .product-browser-menu label{display:grid;min-width:0;margin:0;gap:6px;color:var(--admin-muted);font-size:12px}
+.page-admin #productRows tr.product-highlight{background:#fbf2e8;outline:2px solid #c79a69;outline-offset:-2px}
+@container product-list (max-width:720px){
+  .page-admin .product-toolbar{grid-template-columns:minmax(0,1fr) minmax(150px,35%)}
+  .page-admin .product-browser-menu{width:100%}
+}
+@container product-list (max-width:410px){
+  .page-admin .product-toolbar{grid-template-columns:minmax(0,1fr) max-content}
+  .page-admin .product-toolbar > :is(input,select){grid-column:1/-1}
+  .page-admin .product-browser summary{padding-inline:10px}
+  .page-admin .product-browser-menu{grid-template-columns:1fr}
+}
+@container product-list (max-width:300px){
+  .page-admin .product-toolbar{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:1100px){.page-admin .main{padding:25px 26px 40px}.page-admin .dashboard-grid-top,.page-admin .dashboard-grid-bottom{grid-template-columns:1fr}}
+@media(max-width:800px){.page-admin .sidebar{width:100%;height:auto;padding:16px 15px 12px}.page-admin .brand{margin:0 8px 22px}.page-admin .main{width:100%;padding:22px 18px 32px}.page-admin .nav{flex-direction:row;overflow-x:auto}.page-admin .nav-caption{display:none}.page-admin .nav button{white-space:nowrap}.page-admin #logout{margin-top:12px!important}}
+@media(max-width:560px){.page-admin .overview-intro h2{font-size:30px}.page-admin .dashboard-panel,.page-admin .panel{padding:15px}}
+</style>
+<style>
+.kaya-admin-logo {
+  position:relative; display:block; width:128px; aspect-ratio:520 / 380;
+  margin:auto; overflow:hidden; mix-blend-mode:multiply;
+}
+.kaya-admin-logo img {
+  display:block; position:absolute; left:50%; top:50%; width:346.154%;
+  max-width:none; height:auto; transform:translate(-50%,-47.1%);
+  filter:brightness(1.06) contrast(1.55) saturate(.76);
+}
+.page-admin .sidebar .kaya-admin-logo {
+  display:block; flex:none; width:120px; margin:-8px auto 8px; mix-blend-mode:screen;
+}
+.sidebar .kaya-admin-logo img {
+  filter:brightness(1.06) contrast(1.55) invert(1) grayscale(1) sepia(.65);
+}
+.sidebar .kaya-admin-logo:focus-visible { outline: 2px solid #e8c693; outline-offset: 3px; }
+@media (max-width: 800px) {
+  .page-admin .sidebar .kaya-admin-logo { width:94px; margin:-8px auto 10px; }
+}
+</style>
+<link rel="stylesheet" href="page-editor.css">
+<link rel="stylesheet" href="product-editor.css">
+<script src="page-content.js?v=2" defer></script>
+<script src="product-lookbook.js?v=5" defer></script>
+<script src="page-editor.js?v=6" defer></script>
+</head>
+<body class="page-admin">
+
+<section id="loginScreen">
+<h1><a href="index.html" aria-label="KAYA home" class="kaya-admin-logo"><img src="kaya-handwritten-preview.png" alt="KAYA"></a></h1>
+<p style="text-align:center;color:#82776c">Administrator Login</p>
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" required placeholder="Admin email">
+<label>Password</label>
+<input id="password" type="password" required placeholder="Password">
+<button type="submit">Sign In</button>
+</form>
+<p id="loginError" style="color:#b22;font-size:13px"></p>
+</section>
+
+<div id="app" class="hidden">
+<aside class="sidebar">
+<a class="brand kaya-admin-logo" href="index.html" aria-label="KAYA home">
+  <img src="kaya-handwritten-preview.png" alt="KAYA" width="1800" height="1050">
+</a>
+<div class="nav">
+  <p class="nav-caption">Workspace</p>
+  <button class="active" data-page="overview">Overview</button>
+  <button data-page="pages">Pages</button>
+  <p class="nav-caption">Catalog</p>
+  <button data-page="products">Products</button>
+  <button data-page="categories">Categories</button>
+  <button data-page="inventory">Inventory</button>
+  <p class="nav-caption">Operations</p>
+  <button data-page="orders">Orders</button>
+  <button data-page="delivery">Delivery Charges</button>
+  <button data-page="reports">Reports</button>
+</div>
+<button id="logout" class="secondary" style="width:100%;margin-top:25px">Sign Out</button>
+</aside>
+
+<main class="main">
+<div class="topbar">
+  <div class="topbar-title">
+    <p class="eyebrow">KAYA administration</p>
+    <h1 id="pageTitle">Overview</h1>
+  </div>
+  <div class="topbar-meta">
+    <span class="topbar-date" id="headerDate"></span>
+    <span class="admin-chip"><span class="admin-dot"></span> Administrator</span>
+  </div>
+</div>
+
+<div id="message"></div>
+
+<section id="pagesPage" class="hidden" aria-label="Page editor">
+  <div class="pe-tools">
+    <select id="pePage" aria-label="Choose a page"></select>
+    <button type="button" id="peUndo" aria-label="Undo" title="Undo" disabled>
+      <svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M3 11h11a6 6 0 0 1 6 6v2"/></svg>
+    </button>
+    <button type="button" id="peRedo" aria-label="Redo" title="Redo" disabled>
+      <svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2"/></svg>
+    </button>
+    <button type="button" id="peSave" disabled>Save changes</button>
+  </div>
+  <p id="peStatus" role="status" aria-live="polite"></p>
+  <div class="pe-workspace">
+    <div class="pe-preview">
+      <div class="pe-preview-head">
+        <div class="pe-devices" role="group" aria-label="Preview size">
+          <button type="button" id="peDesktop" aria-label="Desktop preview" title="Desktop" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="1.5"/><path d="M8 21h8m-4-4v4"/></svg>
+          </button>
+          <button type="button" id="pePhone" aria-label="Phone preview" title="Phone" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg>
+          </button>
+        </div>
+        <span>Click to edit</span>
+        <a id="peView" target="_blank" rel="noopener">View page <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      </div>
+      <div class="pe-stage" id="peStage">
+        <iframe id="peFrame" title="Editable page preview" sandbox="allow-same-origin"></iframe>
+      </div>
+    </div>
+    <div class="pe-inspector">
+      <div class="pe-choices">
+        <label>Section<select id="peSection"></select></label>
+        <label>Element<select id="peElement"></select></label>
+      </div>
+      <div id="peFields"></div>
+      <div class="pe-actions">
+        <button type="button" id="peReset">Reset element</button>
+        <button type="button" id="peResetPage">Reset page</button>
+      </div>
+    </div>
+  </div>
+  <p class="pe-note" id="peNote"></p>
+</section>
+
+<section id="overviewPage">
+  <div class="overview-intro">
+    <div>
+      <p class="eyebrow">Store overview</p>
+      <h2 id="overviewGreeting">Good morning</h2>
+      <p>Here is what is happening with your KAYA store.</p>
+    </div>
+    <div class="overview-intro-actions">
+      <span class="overview-date" id="overviewDate"></span>
+      <button class="primary-button" type="button" data-goto="products">+ Add Product</button>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <article class="metric-card metric-products">
+      <div class="metric-top"><span class="metric-icon">▦</span><span class="metric-label">CATALOG</span></div>
+      <strong id="totalProducts">0</strong>
+      <span class="metric-description">Total products</span>
+    </article>
+    <article class="metric-card metric-pending">
+      <div class="metric-top"><span class="metric-icon">◷</span><span class="metric-label">ORDERS</span></div>
+      <strong id="overviewPendingOrders">0</strong>
+      <span class="metric-description">Pending orders</span>
+    </article>
+    <article class="metric-card metric-delivered">
+      <div class="metric-top"><span class="metric-icon">✓</span><span class="metric-label">FULFILMENT</span></div>
+      <strong id="overviewDeliveredOrders">0</strong>
+      <span class="metric-description">Delivered orders</span>
+    </article>
+    <article class="metric-card metric-revenue">
+      <div class="metric-top"><span class="metric-icon">रु</span><span class="metric-label">PAYMENTS</span></div>
+      <strong id="overviewRevenue">NPR 0</strong>
+      <span class="metric-description">Payments marked as paid</span>
+    </article>
+  </div>
+
+  <div class="dashboard-grid dashboard-grid-top">
+    <section class="dashboard-panel sales-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">Sales performance</p><h3>Paid revenue</h3><p class="panel-subtitle">Daily revenue over the last seven days</p></div>
+        <span class="chart-legend"><i></i> Paid revenue</span>
+      </div>
+      <div class="overview-chart-wrap"><canvas id="overviewSalesChart" aria-label="Paid revenue over the last seven days"></canvas></div>
+    </section>
+
+    <section class="dashboard-panel inventory-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">Inventory health</p><h3>Stock attention</h3><p class="panel-subtitle">Variants that may need action</p></div>
+      </div>
+      <div class="inventory-summary">
+        <div><span class="inventory-number" id="overviewLowStock">0</span><span>Low stock</span></div>
+        <div><span class="inventory-number inventory-number-alert" id="overviewOutStock">0</span><span>Out of stock</span></div>
+      </div>
+      <div class="attention-list" id="overviewLowStockList"><p class="muted">No stock alerts.</p></div>
+      <button class="text-action" type="button" data-goto="inventory">View inventory</button>
+    </section>
+  </div>
+
+  <div class="dashboard-grid dashboard-grid-bottom">
+    <section class="dashboard-panel recent-orders-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">Latest activity</p><h3>Recent orders</h3></div>
+        <button class="text-action" type="button" data-goto="orders">All orders</button>
+      </div>
+      <div class="table-wrap dashboard-table-wrap">
+        <table class="dashboard-table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <tbody id="overviewRecentOrders"><tr><td colspan="6">Orders will appear here.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="dashboard-panel best-sellers-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">Product insight</p><h3>Best sellers</h3><p class="panel-subtitle">Based on paid orders</p></div>
+      </div>
+      <div id="overviewTopProducts" class="best-seller-list"><p class="muted">Sales will appear here after paid orders.</p></div>
+    </section>
+  </div>
+</section>
+<section id="reportsPage" class="hidden">
+
+  <h2>Sales & Inventory Reports</h2>
+  <p>Monitor KAYA's sales performance and inventory.</p>
+
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <h3>Total Revenue</h3>
+      <p id="reportRevenue">Rs. 0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Total Orders</h3>
+      <p id="reportOrders">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Average Order Value</h3>
+      <p id="reportAverage">Rs. 0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Units Sold</h3>
+      <p id="reportUnits">0</p>
+    </div>
+
+  </div>
+
+<div class="panel" style="margin-bottom:20px;">
+  <h2>Inventory Reports</h2>
+  <p>Stock levels, estimated retail value and category performance.</p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Total Stock Units</h3>
+      <p id="inventoryReportUnits">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Estimated Stock Value</h3>
+      <p id="inventoryReportValue">NPR 0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Low-Stock Variants</h3>
+      <p id="inventoryReportLow">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Out-of-Stock Variants</h3>
+      <p id="inventoryReportOut">0</p>
+    </div>
+    <div class="stat-card"><h3>Inventory Purchase Cost</h3><p id="inventoryReportCost">NPR 0</p></div>
+    <div class="stat-card"><h3>Potential Gross Profit</h3><p id="inventoryReportProfit">NPR 0</p></div>
+    <div class="stat-card"><h3>Potential Profit Margin</h3><p id="inventoryReportMargin">0%</p></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:20px;">
+  <h3>Category Breakdown</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Category</th><th>Units</th><th>Purchase Cost</th><th>Retail Value</th><th>Potential Profit</th><th>Low Stock</th><th>Out of Stock</th></tr></thead>
+      <tbody id="inventoryCategoryRows">
+        <tr><td colspan="5">Loading inventory...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:20px;">
+  <h3>Low-Stock Products (1–5 units)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Product</th><th>SKU</th><th>Size</th><th>Colour</th><th>Stock</th><th>Stock Cost</th></tr></thead>
+      <tbody id="inventoryLowRows">
+        <tr><td colspan="5">No low-stock products.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Out-of-Stock Products</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+  <tr>
+    <th>Product</th>
+    <th>SKU</th>
+    <th>Size</th>
+    <th>Colour</th>
+    <th>Stock</th>
+    <th>Stock Cost</th>
+  </tr>
+</thead>
+      <tbody id="inventoryOutRows">
+        <tr><td colspan="5">No out-of-stock products.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <h3>Sales Performance</h3>
+<div class="panel" style="height:320px;">
+  <canvas id="salesChart" aria-label="Sales report chart"></canvas>
+</div>
+  <div class="panel">
+    <label for="reportPeriod">Report Period</label>
+
+    <select id="reportPeriod">
+      <option value="7">Last 7 Days</option>
+      <option value="30" selected>Last 30 Days</option>
+      <option value="90">Last 90 Days</option>
+      <option value="365">Last 12 Months</option>
+    </select>
+
+    <div id="salesReportContent">
+      Sales report will appear here.
+    </div>
+  </div>
+
+  <h3>Best-Selling Products</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+      <tbody id="bestSellingRows"></tbody>
+    </table>
+  </div>
+
+</section>
+
+<section id="productsPage" class="hidden">
+<div class="panel products-panel">
+<div class="toolbar product-toolbar">
+<input id="searchProducts" aria-label="Search products" placeholder="Search products...">
+<select id="filterStatus" aria-label="Filter by status">
+<option value="">All statuses</option>
+<option value="active">Active</option>
+<option value="draft">Draft</option>
+<option value="__best_selling">Best-Selling</option>
+</select>
+<details class="product-browser" id="productBrowser">
+  <summary>Browse products</summary>
+  <div class="product-browser-menu">
+    <label for="browseCategory">Product category
+      <select id="browseCategory"><option value="">All categories</option></select>
+    </label>
+    <label for="browseProduct">Product
+      <select id="browseProduct"><option value="">Choose a product</option></select>
+    </label>
+  </div>
+</details>
+<button class="primary-button" type="button" id="addProduct" aria-controls="productFormPanel">+ Add Product</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="productRows"></tbody>
+</table>
+</div>
+</div>
+
+<div id="productFormPanel" class="panel hidden">
+<h2 id="formTitle">Add Product</h2>
+<form id="productForm">
+<input type="hidden" id="productId">
+<div class="form-grid">
+<div>
+<label for="productName">Product Name *</label>
+<input id="productName" required>
+</div>
+<div>
+<label>SKU</label>
+<input id="productSku">
+</div>
+<div>
+<label>Category</label>
+<select id="productCategory"><option value="">Uncategorized</option></select>
+</div>
+<div>
+<label>Status</label>
+<select id="productStatus">
+<option value="active">Active</option>
+<option value="draft">Draft</option>
+</select>
+</div>
+<div>
+<label>Price (NPR) *</label>
+<input id="productPrice" type="number" min="0" step="0.01" required>
+</div>
+<div>
+<label>Purchase Cost (NPR) *</label>
+<input id="purchaseCost" type="number" min="0" step="0.01" required>
+</div>
+<div>
+<label>Compare-at Price (NPR)</label>
+<input id="comparePrice" type="number" min="0" step="0.01">
+</div>
+<div class="full">
+<label>Description</label>
+<textarea id="productDescription" rows="4"></textarea>
+</div>
+<section class="full photo-editor" aria-labelledby="photosTitle">
+  <div class="editor-head">
+    <h3 id="photosTitle">Product photos</h3>
+    <button type="button" id="sortPhotos" class="editor-link" hidden>Auto arrange</button>
+  </div>
+  <label class="photo-drop" id="photoDrop">
+    <input id="productImage" aria-label="Choose product photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="photoHint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>
+    <span><strong>Choose photos</strong> or drop them here</span>
+    <small>JPG, PNG or WebP · Up to 10 MB each</small>
+  </label>
+  <p class="editor-note" id="photoHint">Use names like <strong>maroon-M-front.jpg</strong> or <strong>navy-back.jpg</strong> to sort views and match variants.</p>
+  <p class="editor-note" id="photoStatus" role="status"></p>
+  <p class="editor-error" id="photoError" role="alert"></p>
+  <div id="productImageGallery" class="product-gallery-manager"></div>
+  <div id="pendingPhotos" class="product-gallery-manager"></div>
+</section>
+<section class="full variant-editor" aria-labelledby="variantsTitle">
+  <div class="editor-head">
+    <h3 id="variantsTitle">Product variants</h3>
+    <button type="button" id="usePhotoSizes" class="editor-link" hidden>Create variants from filenames</button>
+  </div>
+  <div class="variant-manager">
+    <div class="size-tools">
+      <span id="sizeContext">Add sizes</span>
+      <div id="quickSizes" role="group" aria-labelledby="sizeContext"></div>
+    </div>
+    <datalist id="sizePresets"></datalist>
+    <datalist id="colourPresets"></datalist>
+    <div class="variant-heading" aria-hidden="true"><span>Size</span><span>Colour</span><span>Stock</span><span>Photo</span><span></span></div>
+    <div id="variantRows"></div>
+    <div class="variant-footer">
+      <button type="button" class="secondary" id="addVariantRow">+ Add Variant</button>
+      <span id="variantSummary" role="status"></span>
+    </div>
+  </div>
+  <p class="editor-note">Type a custom size or choose a preset. Enter stock for each size and colour.</p>
+</section>
+</div>
+<div class="form-actions">
+<button type="submit" id="saveProduct">Save Product</button>
+<button type="button" class="secondary" id="cancelProduct">Cancel</button>
+</div>
+</form>
+</div>
+</section>
+
+<section id="categoriesPage" class="hidden">
+<div class="panel">
+<h2>Add Category</h2>
+<form id="categoryForm" class="toolbar">
+<input id="categoryName" placeholder="Category name" required>
+<button type="submit">Add Category</button>
+</form>
+</div>
+<div class="panel">
+<h2>Categories</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Name</th><th>Slug</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="categoryRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="inventoryPage" class="hidden">
+<div class="cards">
+<div class="card"><small>Total Units</small><strong id="inventoryUnits">0</strong></div>
+<div class="card"><small>Low Stock (5 or less)</small><strong id="inventoryLow">0</strong></div>
+<div class="card"><small>Out of Stock</small><strong id="inventoryOut">0</strong></div>
+</div>
+<div class="panel">
+<h2>Stock by Variant</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Product</th><th>Size</th><th>Colour</th><th>Stock</th></tr></thead>
+<tbody id="inventoryRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="deliveryPage" class="hidden">
+  <div class="panel">
+    <h2>Delivery Zones & Charges</h2>
+    <p class="muted">Create one rate for a whole district, or a more specific rate for an individual municipality. A municipality-specific rate should take priority over its district-wide rate during checkout.</p>
+    <div class="toolbar">
+      <button id="addDeliveryZone">+ Add Delivery Zone</button>
+      <a href="kaya-delivery-fees.csv" download>Download CSV template</a>
+      <button id="importZonesButton" class="secondary" type="button">Import from CSV</button>
+      <button id="refreshDeliveryZones" class="secondary">Refresh</button>
+      <input id="importZonesFile" type="file" accept=".csv,text/csv" hidden>
+    </div>
+    <div id="importZonesPanel" class="panel hidden" style="margin:14px 0">
+      <h3>Import delivery fees from CSV</h3>
+      <p class="muted" id="importZonesSummary"></p>
+      <div class="table-wrap" id="importZonesSkipped"></div>
+      <div class="form-actions">
+        <button type="button" id="confirmImportZones">Import zones</button>
+        <button type="button" class="secondary" id="cancelImportZones">Cancel</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Zone</th>
+            <th>Province</th>
+            <th>District</th>
+            <th>Municipality</th>
+            <th>Delivery Fee</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="deliveryZoneRows">
+          <tr><td colspan="7">Loading delivery zones...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="deliveryZoneFormPanel" class="panel hidden zone-form">
+    <h2 id="deliveryZoneFormTitle">Add Delivery Zone</h2>
+    <form id="deliveryZoneForm">
+      <input type="hidden" id="deliveryZoneId">
+      <div class="form-grid">
+        <div>
+          <label for="deliveryZoneName">Zone Name *</label>
+          <input id="deliveryZoneName" required maxlength="100" placeholder="e.g. Kathmandu Valley">
+        </div>
+        <div>
+          <label for="deliveryFee">Delivery Fee (NPR) *</label>
+          <input id="deliveryFee" type="number" min="0" step="0.01" required placeholder="e.g. 150">
+        </div>
+        <div>
+          <label for="deliveryProvince">Province *</label>
+          <input id="deliveryProvince" required maxlength="100" placeholder="e.g. Bagmati">
+        </div>
+        <div>
+          <label for="deliveryDistrict">District *</label>
+          <input id="deliveryDistrict" required maxlength="100" placeholder="e.g. Kathmandu">
+        </div>
+        <div>
+          <label for="deliveryMunicipality">Municipality / Local Level</label>
+          <input id="deliveryMunicipality" maxlength="120" placeholder="Leave blank to cover the whole district">
+        </div>
+        <div>
+          <label for="deliveryZoneActive">Status</label>
+          <select id="deliveryZoneActive">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <p class="muted">Use consistent spelling for province, district and municipality. Leave Municipality blank when this rate applies to the entire district.</p>
+      <div class="form-actions">
+        <button type="submit" id="saveDeliveryZone">Save Delivery Zone</button>
+        <button type="button" class="secondary" id="cancelDeliveryZone">Cancel</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="ordersPage" class="hidden">
+
+  <div class="cards">
+    <div class="card">
+      <small>Total Orders</small>
+      <strong id="totalOrders">0</strong>
+    </div>
+
+    <div class="card">
+      <small>Pending Orders</small>
+      <strong id="pendingOrders">0</strong>
+    </div>
+
+    <div class="card">
+      <small>Processing Orders</small>
+      <strong id="processingOrders">0</strong>
+    </div>
+
+    <div class="card">
+      <small>Total Sales</small>
+      <strong id="totalSales">NPR 0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Customer Orders</h2>
+
+    <div class="toolbar">
+      <input id="searchOrders"
+        placeholder="Search order number, customer or phone">
+
+      <select id="filterOrderStatus">
+        <option value="">All Order Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="processing">Processing</option>
+        <option value="shipped">Shipped</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="rejected">Rejected</option>
+      </select>
+
+      <select id="filterPaymentStatus">
+        <option value="">All Payment Statuses</option>
+        <option value="unpaid">Unpaid</option>
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="failed">Failed</option>
+        <option value="refunded">Refunded</option>
+      </select>
+
+      <button id="refreshOrders" class="secondary">
+        Refresh Orders
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Order Number</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Order Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="orderRows">
+          <tr>
+            <td colspan="7">Orders will appear here.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="orderDetails" class="panel hidden">
+    <h2>Order Details</h2>
+    <div id="orderDetailsContent"></div>
+  </div>
+
+</section>
+</main>
+</div>
+
+<script src="product-photos.js"></script>
+<script src="product-editor.js"></script>
+<script>
+const SUPABASE_URL = "https://bysyazxksjftzolldrnr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iLSc1qN-ANRT1KtAKw8Lvg_rgQyd7e_";
+const db = window.kayaPreview || window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let products = [];
+let categories = [];
+let variants = [];
+let images = [];
+let orders = [];
+let orderItems = [];
+let deliveryZones = [];
+let salesChart = null;
+let overviewSalesChart = null;
+
+const $ = id => document.getElementById(id);
+const money = value => "NPR " + Number(value || 0).toLocaleString("en-IN");
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function notify(message, type="success"){
+  const box=$("message");
+  box.textContent=message;
+  box.className=type;
+  box.style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function clearMessage(){
+  $("message").style.display="none";
+}
+function slugify(value){
+  return value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+
+async function checkAdmin(user){
+  const {data,error}=await db.from("profiles")
+    .select("role").eq("id",user.id).single();
+  if(error) throw error;
+  if(data.role!=="admin") throw new Error("This account does not have administrator access.");
+}
+
+async function startDashboard(user){
+  try{
+    await checkAdmin(user);
+    $("loginScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    await loadAll();
+    if (location.hash === "#pages") navigateToPage("pages");
+    if (window.kayaPreview && location.hash === "#products") {
+      navigateToPage("products");
+      if (!products.length) openProductForm();
+    }
+  }catch(error){
+    if (window.kayaPreview) {
+      $("app").classList.remove("hidden");
+      notify(error.message, "error");
+      return;
+    }
+    $("loginScreen").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    $("loginError").textContent=error.message;
+  }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginError").textContent="Signing in...";
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+  if(error){
+    $("loginError").textContent=error.message;
+    return;
+  }
+  await startDashboard(data.user);
+});
+
+$("logout").addEventListener("click",async()=>{
+  if (window.kayaPreview) { location.assign("index.html"); return; }
+  await db.auth.signOut();
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("password").value="";
+});
+
+async function loadAll(){
+  clearMessage();
+
+  const results = await Promise.all([
+    db.from("products").select("*").order("created_at",{ascending:false}),
+    db.from("categories").select("*").order("name"),
+    db.from("product_variants").select("*"),
+    db.from("product_images").select("*").order("display_order"),
+    db.from("orders").select("*").order("created_at",{ascending:false}),
+    db.from("order_items").select("*"),
+    db.from("delivery_zones").select("*").order("province").order("district").order("municipality")
+  ]);
+
+  for(const result of results){
+    if(result.error) throw new Error(result.error.message);
+  }
+
+  products = results[0].data || [];
+  categories = results[1].data || [];
+  variants = results[2].data || [];
+  images = results[3].data || [];
+  orders = results[4].data || [];
+  orderItems = results[5].data || [];
+  deliveryZones = results[6].data || [];
+
+  renderAll();
+  renderOrders();
+  renderReports();
+}
+
+
+function renderReports(){
+  const period = Number($("reportPeriod")?.value || 30);
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - period);
+
+  const validOrders = orders.filter(o =>
+    !["cancelled", "rejected"].includes(o.order_status) &&
+    o.created_at &&
+    new Date(o.created_at) >= cutoff
+  );
+
+  const paidOrders = validOrders.filter(
+    o => o.payment_status === "paid"
+  );
+
+  const revenue = paidOrders.reduce(
+    (sum, o) => sum + Number(o.total_amount || 0), 0
+  );
+
+  const average = paidOrders.length
+    ? revenue / paidOrders.length
+    : 0;
+
+  const paidOrderIds = new Set(paidOrders.map(o => o.id));
+
+  const soldItems = orderItems.filter(
+    item => paidOrderIds.has(item.order_id)
+  );
+
+  const units = soldItems.reduce(
+    (sum, item) => sum + Number(item.quantity || 0), 0
+  );
+
+  $("reportRevenue").textContent = money(revenue);
+  $("reportOrders").textContent = validOrders.length;
+  $("reportAverage").textContent = money(average);
+  $("reportUnits").textContent = units;
+
+  const dailySales = {};
+
+  [...paidOrders].reverse().forEach(order => {
+    const day = new Date(order.created_at).toLocaleDateString();
+    dailySales[day] = (dailySales[day] || 0) +
+      Number(order.total_amount || 0);
+  });
+
+  $("salesReportContent").innerHTML =
+    Object.entries(dailySales).length
+      ? `<div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Revenue</th></tr></thead>
+          <tbody>
+            ${Object.entries(dailySales).map(([day, amount]) => `
+              <tr>
+                <td>${escapeHTML(day)}</td>
+                <td>${money(amount)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table></div>`
+      : "No paid sales in this period.";
+
+  const productSales = {};
+
+  soldItems.forEach(item => {
+    const name = item.product_name || "Unknown Product";
+
+    if (!productSales[name]) {
+      productSales[name] = { units: 0, revenue: 0 };
+    }
+
+    productSales[name].units += Number(item.quantity || 0);
+    productSales[name].revenue += Number(item.line_total || 0);
+  });
+
+  const bestSellers = Object.entries(productSales)
+    .sort((a, b) => b[1].units - a[1].units);
+
+  $("bestSellingRows").innerHTML =
+    bestSellers.length
+      ? bestSellers.map(([name, data]) => `
+          <tr>
+            <td>${escapeHTML(name)}</td>
+            <td>${data.units}</td>
+            <td>${money(data.revenue)}</td>
+          </tr>
+        `).join("")
+      : '<tr><td colspan="3">No paid product sales yet.</td></tr>';
+
+  const chartCanvas = $("salesChart");
+
+  if (chartCanvas && window.Chart) {
+    if (salesChart) salesChart.destroy();
+
+    salesChart = new Chart(chartCanvas, {
+      type: "line",
+      data: {
+        labels: Object.keys(dailySales),
+        datasets: [{
+          label: "Daily Revenue (NPR)",
+          data: Object.values(dailySales),
+          borderColor: "#9a7952",
+          backgroundColor: "rgba(154,121,82,0.10)",
+          fill: true,
+          tension: 0.35,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  }
+}
+function renderInventoryReports(){
+  const productMap = new Map(
+    products.map(p => [p.id, p])
+  );
+
+  const rows = variants.map(v => {
+    const product = productMap.get(v.product_id) || {};
+    const stock = Number(v.stock || 0);
+    const cost = Number(product.purchase_cost || 0);
+    const price = Number(product.price || 0);
+
+    return {
+      product,
+      stock,
+      costValue: cost * stock,
+      retailValue: price * stock,
+      profit: (price - cost) * stock,
+      size: v.size || "-",
+      colour: v.colour || "-"
+    };
+  });
+
+  const totalUnits = rows.reduce((s, r) => s + r.stock, 0);
+  const totalCost = rows.reduce((s, r) => s + r.costValue, 0);
+  const totalRetail = rows.reduce((s, r) => s + r.retailValue, 0);
+  const totalProfit = totalRetail - totalCost;
+
+  const margin = totalRetail > 0
+    ? (totalProfit / totalRetail) * 100
+    : 0;
+
+  const lowStock = rows.filter(
+    r => r.stock > 0 && r.stock <= 5
+  );
+
+  const outStock = rows.filter(r => r.stock === 0);
+
+  const setText = (id, value) => {
+    const el = $(id);
+    if (el) el.textContent = value;
+  };
+
+  setText("inventoryReportUnits", totalUnits);
+  setText("inventoryReportValue", money(totalRetail));
+  setText("inventoryReportCost", money(totalCost));
+  setText("inventoryReportProfit", money(totalProfit));
+  setText("inventoryReportMargin", margin.toFixed(2) + "%");
+  setText("inventoryReportLow", lowStock.length);
+  setText("inventoryReportOut", outStock.length);
+
+  const categoryStats = {};
+
+  categories.forEach(c => {
+    categoryStats[c.id] = {
+      name: c.name,
+      units: 0,
+      cost: 0,
+      retail: 0,
+      profit: 0,
+      low: 0,
+      out: 0
+    };
+  });
+
+  rows.forEach(r => {
+    const id = r.product.category_id || "uncategorized";
+
+    if (!categoryStats[id]) {
+      categoryStats[id] = {
+        name: "Uncategorized",
+        units: 0,
+        cost: 0,
+        retail: 0,
+        profit: 0,
+        low: 0,
+        out: 0
+      };
+    }
+
+    const c = categoryStats[id];
+
+    c.units += r.stock;
+    c.cost += r.costValue;
+    c.retail += r.retailValue;
+    c.profit += r.profit;
+
+    if (r.stock > 0 && r.stock <= 5) c.low++;
+    if (r.stock === 0) c.out++;
+  });
+
+  setText(
+    "inventoryCategoryRows",
+    ""
+  );
+
+  $("inventoryCategoryRows").innerHTML =
+    Object.values(categoryStats).map(c => `
+      <tr>
+        <td>${escapeHTML(c.name)}</td>
+        <td>${c.units}</td>
+        <td>${money(c.cost)}</td>
+        <td>${money(c.retail)}</td>
+        <td>${money(c.profit)}</td>
+        <td>${c.low}</td>
+        <td>${c.out}</td>
+      </tr>
+    `).join("") ||
+    '<tr><td colspan="7">No categories found.</td></tr>';
+
+  $("inventoryLowRows").innerHTML =
+    lowStock.length
+      ? lowStock.map(r => `
+          <tr>
+            <td>${escapeHTML(r.product.name || "Unknown")}</td>
+            <td>${escapeHTML(r.product.sku || "-")}</td>
+            <td>${escapeHTML(r.size)}</td>
+            <td>${escapeHTML(r.colour)}</td>
+            <td>${r.stock}</td>
+            <td>${money(r.costValue)}</td>
+          </tr>
+        `).join("")
+      : '<tr><td colspan="6">No low-stock products.</td></tr>';
+
+  $("inventoryOutRows").innerHTML =
+    outStock.length
+      ? outStock.map(r => `
+          <tr>
+            <td>${escapeHTML(r.product.name || "Unknown")}</td>
+            <td>${escapeHTML(r.product.sku || "-")}</td>
+            <td>${escapeHTML(r.size)}</td>
+            <td>${escapeHTML(r.colour)}</td>
+            <td>0</td>
+            <td>${money(0)}</td>
+          </tr>
+        `).join("")
+      : '<tr><td colspan="6">No out-of-stock products.</td></tr>';
+}
+function renderAll(){
+  renderProducts();
+  renderCategories();
+  renderInventory();
+  renderOverview();
+  renderOrders();
+  renderInventoryReports();
+  renderDeliveryZones();
+
+  const chosen = $("productCategory").value;
+  $("productCategory").innerHTML =
+    '<option value="">Uncategorized</option>' +
+    categories.map(c =>
+      `<option value="${c.id}">${escapeHTML(c.name)}</option>`
+    ).join("");
+  $("productCategory").value = chosen;
+}
+
+function getProductImages(productId){
+  return images.filter(img=>img.product_id===productId).slice()
+    .sort((a,b)=>Number(a.display_order||0)-Number(b.display_order||0));
+}
+function productImage(productId){
+  const list=getProductImages(productId);
+  const photo=list.find(img=>img.is_primary) || list[0];
+  return photo?.thumb_url || photo?.image_url || "";
+}
+function productStock(productId){
+  return variants.filter(v=>v.product_id===productId)
+    .reduce((sum,v)=>sum+Number(v.stock||0),0);
+}
+
+function getBestSellingProductIds(){
+  const paidOrderIds=new Set(orders.filter(order=>
+    order.payment_status==="paid" && !["cancelled","rejected"].includes(order.order_status)
+  ).map(order=>order.id));
+  const sales=new Map();
+  orderItems.filter(item=>paidOrderIds.has(item.order_id)).forEach(item=>{
+    const key=item.product_id || `name:${String(item.product_name||"").trim().toLowerCase()}`;
+    if(!key || key==="name:") return;
+    sales.set(key,(sales.get(key)||0)+Number(item.quantity||0));
+  });
+  const ranked=[...sales.entries()].sort((a,b)=>b[1]-a[1]);
+  const ids=new Set();
+  ranked.forEach(([key,units])=>{
+    if(!units) return;
+    const product=key.startsWith("name:")
+      ? products.find(item=>String(item.name||"").trim().toLowerCase()===key.slice(5))
+      : products.find(item=>String(item.id)===String(key));
+    if(product) ids.add(product.id);
+  });
+  return ids;
+}
+
+function renderProductBrowser(){
+  const categorySelect=$("browseCategory");
+  const current=categorySelect.value;
+  categorySelect.innerHTML='<option value="">All categories</option>'+categories.map(category=>
+    `<option value="${escapeHTML(category.id)}">${escapeHTML(category.name)}</option>`
+  ).join("");
+  categorySelect.value=current;
+  const productSelect=$("browseProduct");
+  const chosen=productSelect.value;
+  const listed=products.filter(product=>!categorySelect.value || String(product.category_id)===categorySelect.value);
+  productSelect.innerHTML='<option value="">Choose a product</option>'+listed.map(product=>
+    `<option value="${escapeHTML(product.id)}">${escapeHTML(product.name||"Unnamed product")}</option>`
+  ).join("");
+  if(listed.some(product=>String(product.id)===chosen)) productSelect.value=chosen;
+}
+
+function renderProducts(){
+  const query=$("searchProducts").value.toLowerCase();
+  const status=$("filterStatus").value;
+  const categoryId=$("browseCategory").value;
+  const bestSellingIds=status==="__best_selling"?getBestSellingProductIds():null;
+  const filtered=products.filter(p=>
+    (p.name||"").toLowerCase().includes(query) &&
+    (!categoryId || String(p.category_id)===categoryId) &&
+    (!status || (status==="__best_selling" ? bestSellingIds.has(p.id) : p.status===status))
+  );
+  $("productRows").innerHTML=filtered.map(p=>{
+    const img=productImage(p.id);
+    const category=categories.find(c=>c.id===p.category_id);
+    return `<tr>
+      <td>${img?`<img class="thumb" src="${escapeHTML(img)}" alt="">`:"—"}</td>
+      <td><strong>${escapeHTML(p.name)}</strong><br><small>${escapeHTML(p.sku||"")}</small></td>
+      <td>${escapeHTML(category?.name||"—")}</td>
+      <td>${money(p.price)}</td>
+      <td>${productStock(p.id)}</td>
+      <td><span class="status ${escapeHTML(p.status)}">${escapeHTML(p.status)}</span></td>
+      <td><div class="actions">
+        <button type="button" data-edit-product="${escapeHTML(p.id)}">Edit</button>
+        <button class="danger" data-delete="${p.id}">Delete</button>
+      </div></td>
+    </tr>`;
+  }).join("") || '<tr><td colspan="7">No products found.</td></tr>';
+  renderProductBrowser();
+}
+
+function renderCategories(){
+  $("categoryRows").innerHTML=categories.map(c=>`
+    <tr>
+      <td>${escapeHTML(c.name)}</td>
+      <td>${escapeHTML(c.slug)}</td>
+      <td>${c.is_active?"Active":"Inactive"}</td>
+      <td><button class="danger" data-category-delete="${c.id}">Delete</button></td>
+    </tr>`).join("") || '<tr><td colspan="4">No categories yet.</td></tr>';
+}
+
+function renderInventory(){
+  const total = variants.reduce(
+    (sum,v) => sum + Number(v.stock || 0), 0
+  );
+
+  const low = variants.filter(
+    v => Number(v.stock) > 0 && Number(v.stock) <= 5
+  ).length;
+
+  const out = variants.filter(
+    v => Number(v.stock) === 0
+  ).length;
+
+  $("inventoryUnits").textContent = total;
+  $("inventoryLow").textContent = low;
+  $("inventoryOut").textContent = out;
+
+  $("inventoryRows").innerHTML = variants.map(v => {
+    const product = products.find(p => p.id === v.product_id);
+    const stock = Number(v.stock);
+
+    return `
+      <tr>
+        <td>${escapeHTML(product?.name || "Unknown product")}</td>
+        <td>${escapeHTML(v.size || "—")}</td>
+        <td>${escapeHTML(v.colour || "—")}</td>
+        <td>
+          ${stock}
+          ${stock === 0
+            ? '<span class="status draft">Out of Stock</span>'
+            : stock <= 5
+              ? '<span class="status draft">Low Stock</span>'
+              : '<span class="status active">In Stock</span>'}
+        </td>
+      </tr>
+    `;
+  }).join("") || '<tr><td colspan="4">No variants recorded.</td></tr>';
+}
+function renderOverview(){
+  const setText = (id, value) => {
+    const element = $(id);
+    if (element) element.textContent = value;
+  };
+
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  setText("overviewGreeting", greeting);
+  setText("overviewDate", now.toLocaleDateString("en-NP", { weekday:"short", day:"numeric", month:"short", year:"numeric" }));
+  setText("headerDate", now.toLocaleDateString("en-NP", { day:"numeric", month:"short", year:"numeric" }));
+
+  const paidOrders = orders.filter(o => o.payment_status === "paid" && !["cancelled", "rejected"].includes(o.order_status));
+  const pendingCount = orders.filter(o => o.order_status === "pending").length;
+  const deliveredCount = orders.filter(o => o.order_status === "delivered").length;
+  const revenue = paidOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+  const totalStock = variants.reduce((sum, v) => sum + Number(v.stock || 0), 0);
+  const lowStock = variants.filter(v => Number(v.stock) > 0 && Number(v.stock) <= 5);
+  const outStock = variants.filter(v => Number(v.stock) === 0);
+
+  setText("totalProducts", products.length);
+  setText("overviewPendingOrders", pendingCount);
+  setText("overviewDeliveredOrders", deliveredCount);
+  setText("overviewRevenue", money(revenue));
+  setText("overviewLowStock", lowStock.length);
+  setText("overviewOutStock", outStock.length);
+
+  const alertVariants = [...outStock, ...lowStock].slice(0, 5);
+  $("overviewLowStockList").innerHTML = alertVariants.length ? alertVariants.map(v => {
+    const product = products.find(p => p.id === v.product_id);
+    const stock = Number(v.stock || 0);
+    const detail = [v.size, v.colour].filter(Boolean).join(" / ") || "Standard variant";
+    return `<div class="attention-item"><div class="attention-copy"><strong>${escapeHTML(product?.name || "Unknown product")}</strong><span>${escapeHTML(detail)}</span></div><span class="stock-pill ${stock === 0 ? "stock-out" : "stock-low"}">${stock === 0 ? "Out" : stock + " left"}</span></div>`;
+  }).join("") : '<p class="empty-note">All recorded variants have more than five units in stock.</p>';
+
+  const recent = orders.slice(0, 5);
+  $("overviewRecentOrders").innerHTML = recent.length ? recent.map(o => {
+    const status = String(o.order_status || "pending").toLowerCase();
+    return `<tr>
+      <td><strong>${escapeHTML(o.order_number || "—")}</strong></td>
+      <td>${escapeHTML(o.customer_name || "Customer")}</td>
+      <td>${o.created_at ? new Date(o.created_at).toLocaleDateString("en-NP", {day:"numeric",month:"short"}) : "—"}</td>
+      <td>${money(o.total_amount)}</td>
+      <td><span class="order-status status-${escapeHTML(status)}">${escapeHTML(status)}</span></td>
+      <td><button type="button" class="table-view-button" data-view-order="${escapeHTML(o.id)}">View</button></td>
+    </tr>`;
+  }).join("") : '<tr><td colspan="6" class="empty-cell">No orders received yet.</td></tr>';
+
+  const paidOrderIds = new Set(paidOrders.map(o => o.id));
+  const topProducts = {};
+  orderItems.filter(item => paidOrderIds.has(item.order_id)).forEach(item => {
+    const name = item.product_name || "Product";
+    topProducts[name] = (topProducts[name] || 0) + Number(item.quantity || 0);
+  });
+  const topRows = Object.entries(topProducts).sort((a,b) => b[1] - a[1]).slice(0, 5);
+  $("overviewTopProducts").innerHTML = topRows.length ? topRows.map(([name, units], index) => `
+    <div class="best-seller-item"><span class="best-seller-rank">0${index + 1}</span><span class="best-seller-name">${escapeHTML(name)}</span><strong>${units} <small>sold</small></strong></div>
+  `).join("") : '<p class="empty-note">No paid product sales have been recorded yet.</p>';
+
+  const chartCanvas = $("overviewSalesChart");
+  if (chartCanvas && window.Chart) {
+    const days = Array.from({length:7}, (_, index) => {
+      const date = new Date();
+      date.setHours(0,0,0,0);
+      date.setDate(date.getDate() - (6 - index));
+      return date;
+    });
+    const labels = days.map(date => date.toLocaleDateString("en-NP", {day:"numeric",month:"short"}));
+    const values = days.map(day => paidOrders.reduce((sum, order) => {
+      if (!order.created_at) return sum;
+      const orderDate = new Date(order.created_at);
+      return orderDate.toDateString() === day.toDateString() ? sum + Number(order.total_amount || 0) : sum;
+    }, 0));
+
+    if (overviewSalesChart) overviewSalesChart.destroy();
+    overviewSalesChart = new Chart(chartCanvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Paid revenue",
+          data: values,
+          borderColor: "#633342",
+          backgroundColor: "rgba(99,51,66,0.10)",
+          fill: true,
+          tension: 0.38,
+          borderWidth: 2.5,
+          pointRadius: 3,
+          pointHoverRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {display:false},
+          tooltip: {callbacks:{label: context => " " + money(context.parsed.y)}}
+        },
+        scales: {
+          x: {grid:{display:false}, ticks:{color:"#8c7f7b"}},
+          y: {beginAtZero:true, grid:{color:"#eee7e0"}, ticks:{color:"#92949d", callback:value => "NPR " + Number(value).toLocaleString("en-IN")}}
+        }
+      }
+    });
+  }
+}
+
+function renderDeliveryZones(){
+  const rows = $("deliveryZoneRows");
+  if (!rows) return;
+
+  rows.innerHTML = deliveryZones.map(zone => `
+    <tr>
+      <td>${escapeHTML(zone.zone_name)}</td>
+      <td>${escapeHTML(zone.province)}</td>
+      <td>${escapeHTML(zone.district)}</td>
+      <td>${escapeHTML(zone.municipality || "Entire district")}</td>
+      <td>${money(zone.delivery_fee)}</td>
+      <td><span class="status ${zone.is_active ? "active" : "draft"}">${zone.is_active ? "Active" : "Inactive"}</span></td>
+      <td>
+        <div class="zone-actions">
+          <button class="secondary" data-edit-zone="${zone.id}">Edit</button>
+          <button class="secondary" data-toggle-zone="${zone.id}">${zone.is_active ? "Deactivate" : "Activate"}</button>
+          <button class="danger" data-delete-zone="${zone.id}">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("") || '<tr><td colspan="7">No delivery zones configured yet.</td></tr>';
+}
+
+function openDeliveryZoneForm(zone = null){
+  $("deliveryZoneForm").reset();
+  $("deliveryZoneId").value = zone?.id || "";
+  $("deliveryZoneFormTitle").textContent = zone ? "Edit Delivery Zone" : "Add Delivery Zone";
+  $("deliveryZoneName").value = zone?.zone_name || "";
+  $("deliveryFee").value = zone?.delivery_fee ?? "";
+  $("deliveryProvince").value = zone?.province || "";
+  $("deliveryDistrict").value = zone?.district || "";
+  $("deliveryMunicipality").value = zone?.municipality || "";
+  $("deliveryZoneActive").value = String(zone?.is_active ?? true);
+  $("deliveryZoneFormPanel").classList.remove("hidden");
+  $("deliveryZoneFormPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function refreshDeliveryZones(){
+  const {data, error} = await db.from("delivery_zones")
+    .select("*")
+    .order("province")
+    .order("district")
+    .order("municipality");
+  if (error) throw error;
+  deliveryZones = data || [];
+  renderDeliveryZones();
+}
+
+$("addDeliveryZone").addEventListener("click", () => openDeliveryZoneForm());
+$("cancelDeliveryZone").addEventListener("click", () => {
+  $("deliveryZoneFormPanel").classList.add("hidden");
+});
+$("refreshDeliveryZones").addEventListener("click", async () => {
+  try {
+    await refreshDeliveryZones();
+    notify("Delivery zones refreshed.");
+  } catch (error) {
+    notify(error.message, "error");
+  }
+});
+
+$("deliveryZoneForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("saveDeliveryZone");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const id = $("deliveryZoneId").value;
+    const fee = Number($("deliveryFee").value);
+    if (!Number.isFinite(fee) || fee < 0) {
+      throw new Error("Delivery fee must be zero or greater.");
+    }
+
+    const payload = {
+      zone_name: $("deliveryZoneName").value.trim(),
+      province: $("deliveryProvince").value.trim(),
+      district: $("deliveryDistrict").value.trim(),
+      municipality: $("deliveryMunicipality").value.trim(),
+      delivery_fee: fee,
+      is_active: $("deliveryZoneActive").value === "true",
+      updated_at: new Date().toISOString()
+    };
+
+    if (!payload.zone_name || !payload.province || !payload.district) {
+      throw new Error("Zone name, province and district are required.");
+    }
+
+    const result = id
+      ? await db.from("delivery_zones").update(payload).eq("id", id)
+      : await db.from("delivery_zones").insert(payload);
+
+    if (result.error) throw result.error;
+
+    $("deliveryZoneFormPanel").classList.add("hidden");
+    await refreshDeliveryZones();
+    notify(id ? "Delivery zone updated." : "Delivery zone created.");
+  } catch (error) {
+    notify(error.message || "Could not save delivery zone.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Delivery Zone";
+  }
+});
+
+$("deliveryZoneRows").addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-edit-zone]");
+  const toggleButton = event.target.closest("[data-toggle-zone]");
+  const deleteButton = event.target.closest("[data-delete-zone]");
+
+  if (editButton) {
+    const zone = deliveryZones.find(item => item.id === editButton.dataset.editZone);
+    if (zone) openDeliveryZoneForm(zone);
+    return;
+  }
+
+  if (toggleButton) {
+    const zone = deliveryZones.find(item => item.id === toggleButton.dataset.toggleZone);
+    if (!zone) return;
+    try {
+      const {error} = await db.from("delivery_zones")
+        .update({is_active: !zone.is_active, updated_at: new Date().toISOString()})
+        .eq("id", zone.id);
+      if (error) throw error;
+      await refreshDeliveryZones();
+      notify(zone.is_active ? "Delivery zone deactivated." : "Delivery zone activated.");
+    } catch (error) {
+      notify(error.message, "error");
+    }
+    return;
+  }
+
+  if (deleteButton) {
+    const zone = deliveryZones.find(item => item.id === deleteButton.dataset.deleteZone);
+    if (!zone) return;
+    if (!confirm(`Delete delivery zone "${zone.zone_name}" for ${zone.district}? This cannot be undone.`)) return;
+    try {
+      const {error} = await db.from("delivery_zones").delete().eq("id", zone.id);
+      if (error) throw error;
+      await refreshDeliveryZones();
+      notify("Delivery zone deleted.");
+    } catch (error) {
+      notify(error.message, "error");
+    }
+  }
+});
+
+// ---- Import delivery zones from the KAYA delivery-fees CSV ----
+// Only ADDS new district-wide zones. Existing zones are never changed or deleted.
+let pendingZoneImport = [];
+
+function parseCsv(text){
+  const rows = []; let row = [], field = "", inQuotes = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i+1] === '"') { field += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else field += ch;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch === ",") { row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i+1] === "\n") i++;
+      row.push(field); field = "";
+      if (row.some(cell => cell.trim() !== "")) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some(cell => cell.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function closeZoneImport(){
+  pendingZoneImport = [];
+  $("importZonesPanel").classList.add("hidden");
+  $("importZonesFile").value = "";
+}
+
+$("importZonesButton").addEventListener("click", () => $("importZonesFile").click());
+$("cancelImportZones").addEventListener("click", closeZoneImport);
+
+$("importZonesFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 1024 * 1024) throw new Error("This file is too large. Please use the KAYA delivery fees CSV.");
+    const rows = parseCsv(await file.text());
+    if (rows.length < 2) throw new Error("The file has no data rows.");
+
+    const header = rows[0].map(cell => cell.trim().toLowerCase());
+    const col = prefix => header.findIndex(name => name.startsWith(prefix));
+    const provinceCol = col("province"), districtCol = col("district");
+    const feeCol = col("delivery_fee"), availableCol = col("delivery_available");
+    if (provinceCol < 0 || districtCol < 0 || feeCol < 0) {
+      throw new Error("Could not find the province, district and delivery_fee columns. Please use the KAYA delivery fees sheet.");
+    }
+
+    const existing = new Set(deliveryZones.map(zone =>
+      [zone.province, zone.district, zone.municipality || ""].map(v => String(v).trim().toLowerCase()).join("|")));
+    const toAdd = [], skipped = [];
+
+    rows.slice(1).forEach((cells, index) => {
+      const line = index + 2;
+      const province = (cells[provinceCol] || "").trim();
+      const district = (cells[districtCol] || "").trim();
+      const feeText = (cells[feeCol] || "").trim();
+      const available = availableCol >= 0 ? (cells[availableCol] || "yes").trim().toLowerCase() : "yes";
+      if (!province || !district) { skipped.push([line, district || "(blank)", "Missing province or district"]); return; }
+      if (["no", "n", "false"].includes(available)) { skipped.push([line, district, "Marked as not available"]); return; }
+      if (feeText === "") { skipped.push([line, district, "No fee entered"]); return; }
+      const fee = Number(feeText.replace(/,/g, ""));
+      if (!Number.isFinite(fee) || fee < 0 || fee > 100000) { skipped.push([line, district, "Fee is not a valid number"]); return; }
+      const key = [province, district, ""].map(v => v.toLowerCase()).join("|");
+      if (existing.has(key)) { skipped.push([line, district, "A zone for this district already exists (not changed)"]); return; }
+      existing.add(key);
+      toAdd.push({
+        zone_name: district + " delivery",
+        province, district,
+        municipality: "",
+        delivery_fee: fee,
+        is_active: true,
+        updated_at: new Date().toISOString()
+      });
+    });
+
+    pendingZoneImport = toAdd;
+    $("importZonesSummary").textContent =
+      toAdd.length + " new district zone(s) will be added. " + skipped.length + " row(s) will be skipped. Existing zones are never changed or deleted.";
+    $("importZonesSkipped").innerHTML = skipped.length
+      ? '<table><thead><tr><th>Row</th><th>District</th><th>Reason skipped</th></tr></thead><tbody>' +
+        skipped.map(item => `<tr><td>${item[0]}</td><td>${escapeHTML(item[1])}</td><td>${escapeHTML(item[2])}</td></tr>`).join("") +
+        "</tbody></table>"
+      : "";
+    $("confirmImportZones").disabled = toAdd.length === 0;
+    $("importZonesPanel").classList.remove("hidden");
+    $("importZonesPanel").scrollIntoView({behavior:"smooth"});
+  } catch (error) {
+    closeZoneImport();
+    notify(error.message || "Could not read the CSV file.", "error");
+  }
+});
+
+$("confirmImportZones").addEventListener("click", async () => {
+  if (!pendingZoneImport.length) return;
+  if (!confirm("Add " + pendingZoneImport.length + " delivery zone(s)? Existing zones will not be changed.")) return;
+  const button = $("confirmImportZones");
+  button.disabled = true;
+  button.textContent = "Importing...";
+  try {
+    const {error} = await db.from("delivery_zones").insert(pendingZoneImport);
+    if (error) throw error;
+    const count = pendingZoneImport.length;
+    closeZoneImport();
+    await refreshDeliveryZones();
+    notify(count + " delivery zone(s) added.");
+  } catch (error) {
+    notify(error.message || "Could not import delivery zones. Nothing was added.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Import zones";
+  }
+});
+
+    function renderOrders(){
+  const query = $("searchOrders").value.toLowerCase();
+  const orderStatus = $("filterOrderStatus").value;
+  const paymentStatus = $("filterPaymentStatus").value;
+
+  $("totalOrders").textContent = orders.length;
+
+  $("pendingOrders").textContent =
+    orders.filter(o => o.order_status === "pending").length;
+
+  $("processingOrders").textContent =
+    orders.filter(o => o.order_status === "processing").length;
+
+  $("totalSales").textContent = money(
+    orders
+      .filter(o => o.payment_status === "paid" && !["cancelled","rejected"].includes(o.order_status))
+      .reduce((sum, o) => sum + Number(o.total_amount || 0), 0)
+  );
+
+  const filtered = orders.filter(o => {
+    const matchesSearch =
+      (o.order_number || "").toLowerCase().includes(query) ||
+      (o.customer_name || "").toLowerCase().includes(query) ||
+      (o.customer_phone || "").toLowerCase().includes(query);
+
+    return matchesSearch &&
+      (!orderStatus || o.order_status === orderStatus) &&
+      (!paymentStatus || o.payment_status === paymentStatus);
+  });
+
+  $("orderRows").innerHTML = filtered.map(o => `
+    <tr>
+      <td><strong>${escapeHTML(o.order_number)}</strong></td>
+      <td>${escapeHTML(o.customer_name)}<br>
+      <small>${escapeHTML(o.customer_phone)}</small></td>
+      <td>${o.created_at ? new Date(o.created_at).toLocaleDateString() : "—"}</td>
+      <td>${money(o.total_amount)}</td>
+      <td>${escapeHTML(o.payment_status)}</td>
+      <td>${escapeHTML(o.order_status)}</td>
+      <td><button class="secondary" data-view-order="${o.id}">View</button></td>
+    </tr>
+  `).join("") || '<tr><td colspan="7">No orders found.</td></tr>';
+}
+
+async function viewOrder(orderId){
+  try {
+    const order = orders.find(o => o.id === orderId);
+    if (!order) throw new Error("Order not found.");
+
+    const {data: items, error} = await db
+      .from("order_items")
+      .select("*")
+      .eq("order_id", orderId);
+
+    if (error) throw error;
+
+    $("orderDetailsContent").innerHTML = `
+      <h3>${escapeHTML(order.order_number)}</h3>
+      <h4>Customer Information</h4>
+      <p>Name: ${escapeHTML(order.customer_name)}</p>
+      <p>Email: ${escapeHTML(order.customer_email || "—")}</p>
+      <p>Phone: ${escapeHTML(order.customer_phone)}</p>
+
+      <h4>Shipping Address</h4>
+      <p>${escapeHTML(order.shipping_address)}, ${escapeHTML(order.shipping_city)}</p>
+
+      <h4>Products</h4>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Colour</th>
+              <th>Quantity</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(items || []).map(item => `
+              <tr>
+                <td>${escapeHTML(item.product_name)}</td>
+                <td>${escapeHTML(item.size || "—")}</td>
+                <td>${escapeHTML(item.colour || "—")}</td>
+                <td>${item.quantity}</td>
+                <td>${money(item.line_total)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+<h4>Payment</h4>
+<p>Method: ${escapeHTML(order.payment_method)}</p>
+<p>Current Payment Status: ${escapeHTML(order.payment_status)}</p>
+
+<label>Update Payment Status</label>
+<select id="newPaymentStatus">
+  <option value="unpaid">Unpaid</option>
+  <option value="pending">Pending</option>
+  <option value="paid">Paid</option>
+  <option value="failed">Failed</option>
+  <option value="refunded">Refunded</option>
+</select>
+
+<button id="updatePaymentStatus" data-order-id="${order.id}">
+  Update Payment
+</button>
+
+      <h3>Order Total: ${money(order.total_amount)}</h3>
+      <p>Order Status: ${escapeHTML(order.order_status)}</p>
+
+<label>Update Order Status</label>
+<select id="newOrderStatus">
+  <option value="pending">Pending</option>
+  <option value="processing">Processing</option>
+  <option value="shipped">Shipped</option>
+  <option value="delivered">Delivered</option>
+  <option value="cancelled">Cancelled</option>
+  <option value="rejected">Rejected</option>
+</select>
+
+<button id="updateOrderStatus" data-order-id="${order.id}">
+  Update Status
+</button>
+      <p>Notes: ${escapeHTML(order.customer_notes || "None")}</p>
+    `;
+
+    $("orderDetails").classList.remove("hidden");
+    $("orderDetails").scrollIntoView({behavior:"smooth"});
+
+  } catch(error) {
+    notify(error.message, "error");
+  }
+}
+async function updateOrderStatus(orderId, newStatus){
+  try {
+    const { error } = await db
+      .from("orders")
+      .update({
+        order_status: newStatus,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", orderId);
+
+    if (error) throw error;
+
+    const { data, error: loadError } = await db
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (loadError) throw loadError;
+
+    orders = data || [];
+    renderOrders();
+    renderOverview();
+    await viewOrder(orderId);
+
+    notify("Order status updated successfully.");
+  } catch(error) {
+    notify(error.message, "error");
+  }
+}
+async function updatePaymentStatus(orderId, newStatus){
+  try {
+    const { error } = await db
+      .from("orders")
+      .update({
+        payment_status: newStatus,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", orderId);
+
+    if (error) throw error;
+
+    const { data, error: loadError } = await db
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (loadError) throw loadError;
+
+    orders = data || [];
+    renderOrders();
+    await viewOrder(orderId);
+
+    notify("Payment status updated successfully.");
+  } catch(error) {
+    notify(error.message, "error");
+  }
+}
+
+
+function openProductForm(product=null){
+  $("productBrowser").open=false;
+  $("productForm").reset();
+  $("productId").value=product?.id||"";
+  $("formTitle").textContent=product?"Edit Product":"Add Product";
+  $("productName").value=product?.name||"";
+  $("productSku").value=product?.sku||"";
+  $("productCategory").value=product?.category_id||"";
+  $("productStatus").value=product?.status||"active";
+  $("productPrice").value=product?.price??"";
+  $("purchaseCost").value = product?.purchase_cost ?? "";
+  $("comparePrice").value=product?.compare_at_price??"";
+  $("productDescription").value=product?.description||"";
+  KayaProductEditor.reset(getProductImages(product?.id),variants.filter(v=>v.product_id===product?.id));
+  $("productFormPanel").classList.remove("hidden");
+  renderProductImageGallery(product?.id || null);
+  $("productFormPanel").scrollIntoView({behavior:"smooth"});
+}
+
+$("addProduct").addEventListener("click",()=>{
+  openProductForm();
+  $("productName").focus({preventScroll:true});
+});
+$("productBrowser").addEventListener("keydown",event=>{
+  if(event.key==="Escape" && event.currentTarget.open){
+    event.currentTarget.open=false;
+    event.currentTarget.querySelector("summary").focus();
+  }
+});
+$("cancelProduct").addEventListener("click",()=>{
+  $("productFormPanel").classList.add("hidden");
+  KayaProductEditor.reset();
+});
+$("searchProducts").addEventListener("input",renderProducts);
+$("filterStatus").addEventListener("change",renderProducts);
+$("browseCategory").addEventListener("change",()=>{
+  renderProductBrowser();
+  $("filterStatus").value="";
+  $("searchProducts").value="";
+  renderProducts();
+});
+$("browseProduct").addEventListener("change",()=>{
+  const productId=$("browseProduct").value;
+  if(!productId) return;
+  $("productBrowser").open=false;
+  $("filterStatus").value="";
+  $("searchProducts").value="";
+  renderProducts();
+  const row=[...$("productRows").querySelectorAll("tr")].find(item=>item.querySelector(`[data-delete="${CSS.escape(productId)}"]`));
+  if(row){
+    row.dataset.productRow=productId;
+    row.classList.add("product-highlight");
+    row.scrollIntoView({behavior:"smooth",block:"center"});
+    window.setTimeout(()=>row.classList.remove("product-highlight"),1800);
+  }
+});
+
+$("productRows").addEventListener("click",async e=>{
+  const edit=e.target.closest("[data-edit-product]");
+  if(edit){
+    const product=products.find(p=>String(p.id)===edit.dataset.editProduct);
+    if(product) openProductForm(product);
+    return;
+  }
+  const del=e.target.closest("[data-delete]");
+  if(del){
+    const id=del.dataset.delete;
+    const product=products.find(p=>p.id===id);
+    if(!confirm(`Delete "${product?.name}"? This cannot be undone.`)) return;
+    try{
+      const productImageRows=images.filter(img=>img.product_id===id);
+      const storagePaths=productImageRows.map(img=>storagePathFromPublicUrl(img.image_url)).filter(Boolean);
+      let result=await db.from("product_variants").delete().eq("product_id",id);
+      if(result.error) throw result.error;
+      result=await db.from("product_images").delete().eq("product_id",id);
+      if(result.error) throw result.error;
+      result=await db.from("products").delete().eq("id",id);
+      if(result.error) throw result.error;
+      if(storagePaths.length){
+        const storageResult=await db.storage.from("product-images").remove(storagePaths);
+        if(storageResult.error) console.warn(storageResult.error);
+      }
+      await loadAll();
+      notify("Product deleted.");
+    }catch(error){notify(error.message,"error");}
+  }
+});
+
+
+
+function storagePathFromPublicUrl(imageUrl){
+  try{
+    const url=new URL(imageUrl);
+    const marker="/storage/v1/object/public/product-images/";
+    const position=url.pathname.indexOf(marker);
+    if(position<0) return null;
+    return decodeURIComponent(url.pathname.slice(position+marker.length));
+  }catch(error){ return null; }
+}
+
+function renderProductImageGallery(productId){
+  const container=$("productImageGallery");
+  const list=productId ? getProductImages(productId) : [];
+  KayaProductEditor.setSaved(list);
+  container.innerHTML=list.map((img,index)=>`
+    <div class="product-gallery-item ${img.is_primary?"primary":""}">
+      <img src="${escapeHTML(img.thumb_url || img.image_url)}" alt="Product image ${index+1}" loading="lazy">
+      <span class="gallery-label">${index+1} · ${img.is_primary?"Main":"Gallery"}</span>
+      <div class="gallery-actions">
+        <button type="button" class="secondary" data-image-main="${img.id}" ${img.is_primary?"disabled":""}>Set main</button>
+        <button type="button" class="secondary" data-image-up="${img.id}" ${index===0?"disabled":""} aria-label="Move image earlier">↑</button>
+        <button type="button" class="secondary" data-image-down="${img.id}" ${index===list.length-1?"disabled":""} aria-label="Move image later">↓</button>
+        <button type="button" class="danger" data-image-delete="${img.id}">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function uploadImages(files, productId) {
+  if (!files.length) return 0;
+  if (!productId) throw new Error("Product ID is missing.");
+  for (const file of files) {
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error(`${file.name} is not allowed. Please upload JPG, PNG or WebP images only.`);
+    if (file.size > 10 * 1024 * 1024) throw new Error(`${file.name} is larger than 10 MB.`);
+  }
+
+  const {data:existingImages,error:fetchError}=await db.from("product_images")
+    .select("display_order,is_primary").eq("product_id",productId);
+  if(fetchError) throw fetchError;
+
+  let nextOrder=existingImages.length
+    ? Math.max(...existingImages.map(img=>Number(img.display_order||0)))+1 : 0;
+  const needsPrimary=!existingImages.some(img=>img.is_primary);
+  let savedCount=0;
+
+  for(const file of files){
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const uniqueName=window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const path=`products/${productId}/${uniqueName}-${safeName}`;
+
+    const {error:uploadError}=await db.storage.from("product-images")
+      .upload(path,file,{upsert:false});
+    if(uploadError) throw uploadError;
+
+    const {data:publicData}=db.storage.from("product-images").getPublicUrl(path);
+    if(!publicData?.publicUrl){
+      await db.storage.from("product-images").remove([path]);
+      throw new Error("Could not generate the image URL.");
+    }
+
+    const makePrimary=needsPrimary && savedCount===0;
+    const {error:insertError}=await db.from("product_images").insert({
+      product_id:productId,image_url:publicData.publicUrl,
+      display_order:nextOrder,is_primary:makePrimary
+    });
+    if(insertError){
+      await db.storage.from("product-images").remove([path]);
+      throw insertError;
+    }
+    nextOrder++;
+    savedCount++;
+  }
+  return savedCount;
+}
+
+async function setPrimaryProductImage(imageId,productId){
+  const previous=getProductImages(productId).find(img=>img.is_primary);
+  const {error:clearError}=await db.from("product_images")
+    .update({is_primary:false}).eq("product_id",productId);
+  if(clearError) throw clearError;
+
+  const {error:setError}=await db.from("product_images")
+    .update({is_primary:true}).eq("id",imageId).eq("product_id",productId);
+  if(setError){
+    if(previous) await db.from("product_images").update({is_primary:true}).eq("id",previous.id);
+    throw setError;
+  }
+  await loadAll();
+  renderProductImageGallery(productId);
+  notify("Main product image updated.");
+}
+
+async function moveProductImage(imageId,productId,direction){
+  const list=getProductImages(productId);
+  const index=list.findIndex(img=>img.id===imageId);
+  const target=index+direction;
+  if(index<0 || target<0 || target>=list.length) return;
+  const reordered=list.slice();
+  [reordered[index],reordered[target]]=[reordered[target],reordered[index]];
+
+  for(let i=0;i<reordered.length;i++){
+    const {error}=await db.from("product_images").update({display_order:-(i+1)}).eq("id",reordered[i].id);
+    if(error) throw error;
+  }
+  for(let i=0;i<reordered.length;i++){
+    const {error}=await db.from("product_images").update({display_order:i}).eq("id",reordered[i].id);
+    if(error) throw error;
+  }
+  await loadAll();
+  renderProductImageGallery(productId);
+  notify("Image order updated.");
+}
+
+async function deleteProductImage(imageId,productId){
+  const image=images.find(img=>img.id===imageId && img.product_id===productId);
+  if(!image) throw new Error("Image not found. Refresh the dashboard and try again.");
+  if(!confirm("Delete this product image from the gallery?")) return;
+
+  const storagePath=storagePathFromPublicUrl(image.image_url);
+  if(storagePath){
+    const {error}=await db.storage.from("product-images").remove([storagePath]);
+    if(error) throw new Error("Storage deletion failed: "+error.message);
+  }
+  const {error:rowError}=await db.from("product_images").delete().eq("id",imageId);
+  if(rowError) throw rowError;
+
+  const remaining=getProductImages(productId).filter(img=>img.id!==imageId);
+  if(image.is_primary && remaining.length){
+    const {error:primaryError}=await db.from("product_images")
+      .update({is_primary:true}).eq("id",remaining[0].id);
+    if(primaryError) throw primaryError;
+  }
+  await loadAll();
+  renderProductImageGallery(productId);
+  notify("Product image deleted.");
+}
+
+$("productImageGallery").addEventListener("click",async event=>{
+  const main=event.target.closest("[data-image-main]");
+  const up=event.target.closest("[data-image-up]");
+  const down=event.target.closest("[data-image-down]");
+  const del=event.target.closest("[data-image-delete]");
+  const productId=$("productId").value;
+  if(!productId) return;
+  try{
+    if(main) await setPrimaryProductImage(main.dataset.imageMain,productId);
+    else if(up) await moveProductImage(up.dataset.imageUp,productId,-1);
+    else if(down) await moveProductImage(down.dataset.imageDown,productId,1);
+    else if(del) await deleteProductImage(del.dataset.imageDelete,productId);
+  }catch(error){ notify(error.message||"Could not update the product gallery.","error"); }
+});
+
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button=$("saveProduct");
+  button.disabled=true;
+  button.textContent="Saving...";
+  try{
+    const id=$("productId").value;
+    const payload={
+      name:$("productName").value.trim(),
+      sku:$("productSku").value.trim()||null,
+      category_id:$("productCategory").value||null,
+      status:$("productStatus").value,
+      price:Number($("productPrice").value),
+      purchase_cost:Number($("purchaseCost").value),
+      compare_at_price:$("comparePrice").value?Number($("comparePrice").value):null,
+      description:$("productDescription").value.trim()||null
+    };
+    const rows=KayaProductEditor.read();
+    const uploads=KayaProductEditor.uploads();
+    if (window.kayaPreview) {
+      const {error}=await db.saveProduct(id,payload,rows,uploads);
+      if (error) throw error;
+      $("productFormPanel").classList.add("hidden");
+      KayaProductEditor.reset();
+      await loadAll();
+      notify(id?"Product updated successfully.":"Product added successfully.");
+      return;
+    }
+    let productId=id;
+    if(id){
+      const {error}=await db.from("products").update(payload).eq("id",id);
+      if(error) throw error;
+    }else{
+      const {data,error}=await db.from("products").insert(payload).select("id").single();
+      if(error) throw error;
+      productId=data.id;
+      $("productId").value=productId;
+    }
+
+    await uploadImages(uploads.map(photo=>photo.file),productId);
+    const newVariants=rows.map(v=>({product_id:productId,...v}));
+
+    // Update matching variants in place so their IDs (used by carts and orders) survive.
+    const key=v=>((v.size||"")+"|"+(v.colour||"")).toLowerCase();
+    const current=await db.from("product_variants").select("id,size,colour").eq("product_id",productId);
+    if(current.error) throw current.error;
+    const ids=new Map(current.data.map(v=>[key(v),v.id]));
+    const gone=current.data.filter(v=>!newVariants.some(n=>key(n)===key(v))).map(v=>v.id);
+    if(gone.length){
+      const r=await db.from("product_variants").delete().in("id",gone);
+      if(r.error) throw r.error;
+    }
+    for(const v of newVariants){
+      const r=ids.has(key(v))
+        ? await db.from("product_variants").update(v).eq("id",ids.get(key(v)))
+        : await db.from("product_variants").insert(v);
+      if(r.error) throw r.error;
+    }
+
+    $("productFormPanel").classList.add("hidden");
+    KayaProductEditor.reset();
+    await loadAll();
+    notify(id?"Product updated successfully.":"Product added successfully.");
+  }catch(error){
+    notify(error.message||"Could not save product.","error");
+  }finally{
+    button.disabled=false;
+    button.textContent="Save Product";
+  }
+});
+
+$("categoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("categoryName").value.trim();
+  if(!name) return;
+  try{
+    const {error}=await db.from("categories").insert({
+      name,slug:slugify(name),is_active:true
+    });
+    if(error) throw error;
+    $("categoryName").value="";
+    await loadAll();
+    notify("Category created.");
+  }catch(error){notify(error.message,"error");}
+});
+
+$("categoryRows").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-category-delete]");
+  if(!btn) return;
+  const id=btn.dataset.categoryDelete;
+  if(!confirm("Delete this category? Products assigned to it may need to be reassigned first.")) return;
+  try{
+    const {error}=await db.from("categories").delete().eq("id",id);
+    if(error) throw error;
+    await loadAll();
+    notify("Category deleted.");
+  }catch(error){notify(error.message,"error");}
+});
+$("searchOrders").addEventListener("input", renderOrders);
+$("filterOrderStatus").addEventListener("change", renderOrders);
+$("filterPaymentStatus").addEventListener("change", renderOrders);
+
+$("refreshOrders").addEventListener("click", async () => {
+  try {
+    await loadAll();
+    notify("Orders refreshed.");
+  } catch(error) {
+    notify(error.message, "error");
+  }
+});
+
+$("reportPeriod").addEventListener("change", () => {
+  renderReports();
+});
+$("orderRows").addEventListener("click", e => {
+  const button = e.target.closest("[data-view-order]");
+  if (!button) return;
+
+  viewOrder(button.dataset.viewOrder);
+});
+$("orderDetails").addEventListener("click", async e => {
+
+  const orderButton = e.target.closest("#updateOrderStatus");
+
+  if (orderButton) {
+    const select = $("newOrderStatus");
+    if (!select) return;
+
+    await updateOrderStatus(
+      orderButton.dataset.orderId,
+      select.value
+    );
+    return;
+  }
+
+  const paymentButton = e.target.closest("#updatePaymentStatus");
+
+  if (paymentButton) {
+    const select = $("newPaymentStatus");
+    if (!select) return;
+
+    await updatePaymentStatus(
+      paymentButton.dataset.orderId,
+      select.value
+    );
+  }
+});
+function navigateToPage(page){
+  const validPages=["overview","pages","products","categories","inventory","delivery","orders","reports"];
+  if(!validPages.includes(page)) return;
+  document.querySelectorAll(".nav button").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===page);
+  });
+  validPages.forEach(name=>{
+    const section=$(name+"Page");
+    if(section) section.classList.toggle("hidden",name!==page);
+  });
+  const titleMap={delivery:"Delivery Charges",pages:"Pages"};
+  if (page==="pages") {
+    history.replaceState(null,"","#pages");
+    window.KayaEditor?.open();
+  } else if (location.hash==="#pages") {
+    history.replaceState(null,"",location.pathname+location.search);
+  }
+  $("pageTitle").textContent=titleMap[page] || page.charAt(0).toUpperCase()+page.slice(1);
+  clearMessage();
+}
+
+document.querySelectorAll(".nav button").forEach(button=>{
+  button.addEventListener("click",()=>navigateToPage(button.dataset.page));
+});
+document.querySelectorAll("[data-goto]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    navigateToPage(button.dataset.goto);
+    if (window.kayaPreview && button.dataset.goto === "products") openProductForm();
+  });
+});
+$("overviewRecentOrders").addEventListener("click",event=>{
+  const button=event.target.closest("[data-view-order]");
+  if(!button) return;
+  navigateToPage("orders");
+  viewOrder(button.dataset.viewOrder);
+});
+
+(async()=>{
+  const {data,error}=await db.auth.getSession();
+  if(error){$("loginError").textContent=error.message;return;}
+  if(data.session) await startDashboard(data.session.user);
+})();
+</script>
+<script>
+/* Presentation helpers: row labels on phones, status pills, clickable summaries */
+(()=>{
+ const decorate=()=>{
+  document.querySelectorAll("table").forEach(table=>{
+   const heads=[...table.querySelectorAll("thead th")].map(th=>th.textContent.trim());
+   table.querySelectorAll("tbody tr").forEach(row=>{
+    [...row.cells].forEach((cell,i)=>{ if(cell.colSpan===1 && heads[i]) cell.dataset.label=heads[i]; });
+   });
+  });
+  document.querySelectorAll("#orderRows tr").forEach(row=>{
+   [4,5].forEach(i=>{
+    const cell=row.cells[i];
+    if(!cell || cell.querySelector(".order-status")) return;
+    const pill=document.createElement("span");
+    const value=cell.textContent.trim();
+    pill.className="order-status status-"+(value==="paid"?"delivered":value==="failed"?"rejected":value==="unpaid"?"pending":value);
+    pill.textContent=value;
+    cell.replaceChildren(pill);
+   });
+  });
+ };
+ new MutationObserver(decorate).observe(document.getElementById("app"),{childList:true,subtree:true});
+ [["overviewPendingOrders",".metric-card","orders","pending"],
+  ["overviewDeliveredOrders",".metric-card","orders","delivered"],
+  ["totalProducts",".metric-card","products"],
+  ["overviewRevenue",".metric-card","reports"],
+  ["overviewLowStock",".inventory-summary>div","inventory"],
+  ["overviewOutStock",".inventory-summary>div","inventory"]].forEach(([id,box,page,status])=>{
+  const card=document.getElementById(id).closest(box);
+  card.dataset.jump=page; card.tabIndex=0; card.setAttribute("role","button");
+  const go=()=>{
+   navigateToPage(page);
+   if(status){ $("filterOrderStatus").value=status; renderOrders(); }
+  };
+  card.addEventListener("click",go);
+  card.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();go();} });
+ });
+})();
+</script>
+</body>
+</html>

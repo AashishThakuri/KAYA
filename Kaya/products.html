@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f5ef">
+<title>Our Products | KAYA</title>
+<script src="local-preview.js?v=3"></script>
+<meta name="description" content="Explore the full KAYA collection and browse by category.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="storefront.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<link rel="icon" type="image/svg+xml" sizes="any" href="kaya-tab.svg">
+<link rel="stylesheet" href="sayuri-editorial.css?v=4">
+<link rel="stylesheet" href="kaya-ui-polish.css?v=8">
+<link rel="stylesheet" href="kaya-typography.css?v=4">
+<link rel="stylesheet" href="product-lookbook.css?v=6">
+<script src="site-ui.js?v=3" defer></script>
+<script src="cookie-consent.js?v=2" defer></script>
+<script src="page-content.js?v=2"></script>
+<script src="product-lookbook.js?v=6"></script>
+</head>
+
+<body class="page-home page-collection">
+
+<header>
+  <div class="container header">
+    <a href="index.html#new" class="brand" aria-label="KAYA home"><span class="kaya-wordmark"><img src="kaya-handwritten-preview.png" alt="KAYA"></span></a>
+    <nav class="masthead-nav" aria-label="Main navigation">
+      <a href="index.html#new">Home</a>
+      <a href="products.html" data-shop aria-current="page">Products</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#testimonials">Testimonials</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <div class="tools right">
+      <button class="icon" id="searchOpen" aria-label="Search" aria-haspopup="dialog" aria-controls="searchDrawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
+      <button class="icon desktop-only" aria-label="View saved pieces" title="Saved pieces" id="savedOnly" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.200 12 20 12 20z"/></svg></button>
+      <button class="icon" id="cartOpen" aria-label="Shopping bag">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg> <span class="count" id="cartCount">0</span>
+      </button>
+      <a class="sign-in" id="signInLink" href="login.html">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="7.5" r="4"/>
+          <path d="M4 21v-1a8 5.5 0 0 1 16 0v1"/>
+        </svg>
+        <span>Sign in</span>
+      </a>
+    </div>
+  </div>
+
+</header>
+
+<main>
+  <section class="section container" id="ourProducts" aria-labelledby="allProductsTitle">
+    <div class="heading"><h1 id="allProductsTitle">Our Products</h1></div>
+    <div class="our-product-categories" id="ourProductCategories" role="group" aria-label="Filter products by category"></div>
+    <div class="collection-toolbar">
+      <span id="productCount" role="status">Loading products…</span>
+      <button id="clearFilters" type="button" hidden>Clear filters</button>
+      <label for="sortProducts">Sort by</label>
+      <select id="sortProducts">
+        <option value="default">Featured</option>
+        <option value="asc">Price, low to high</option>
+        <option value="desc">Price, high to low</option>
+        <option value="name">Name, A to Z</option>
+      </select>
+    </div>
+    <div class="products piece-grid" id="allProductsGrid" aria-busy="true"></div>
+    <div class="piece-browse">
+      <a class="return-home" href="index.html#ourProducts">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H4m6-6-6 6 6 6"/></svg>
+        <span>Back to home</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="kaya-footer">
+  <div class="container footer-strip">
+    <div class="footer-identity">
+      <a href="index.html#new" class="footer-brand" aria-label="KAYA home"><span class="kaya-wordmark"><img src="kaya-handwritten-preview.png" alt="KAYA"></span></a>
+      <small class="copyright">© 2026 KAYA</small>
+    </div>
+    <nav class="footer-bottom" aria-label="Customer service">
+      <a href="index.html#contact">Contact</a>
+      <a href="help.html">Help</a>
+      <a href="policies.html">Policies</a>
+      <a href="admin.html" id="adminLink" hidden>Admin</a>
+    </nav>
+    <div class="footer-socials" role="group" aria-label="Social media">
+      <a href="https://www.instagram.com/the_sayuri_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+          <circle cx="12" cy="12" r="4.5"/>
+          <circle cx="17.75" cy="6.3" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M22.8 12a10.8 10.8 0 1 0-12.5 10.67v-7.55H7.56V12h2.74V9.62c0-2.71 1.62-4.21 4.08-4.21 1.19 0 2.43.22 2.43.22v2.68h-1.37c-1.35 0-1.76.83-1.76 1.68V12h3l-.48 3.12h-2.52v7.55A10.8 10.8 0 0 0 22.8 12Z"/>
+        </svg>
+      </a>
+      <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M14 1.5h2.2c.2 2.9 1.9 5.1 5.3 5.5v3.6a9.2 9.2 0 0 1-5.3-1.7v7.2A6.6 6.6 0 1 1 9.6 9.5l.94.06v3.73a3 3 0 1 0 1.96 2.81V1.5Z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<dialog id="searchDrawer" aria-label="Search KAYA">
+  <div class="search-bar" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input id="searchInput" type="search" placeholder="Search KAYA" aria-label="Search products" aria-controls="searchResults" autocomplete="off" autofocus>
+    <button type="button" id="searchClose" aria-label="Close search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+    </button>
+  </div>
+  <div id="searchResults" aria-live="polite"></div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="product-photos.js"></script>
+<script src="store-data.js"></script>
+<script src="products.js"></script>
+</body>
+</html>

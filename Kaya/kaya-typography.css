@@ -1,0 +1,319 @@
+:root {
+  --kaya-font-brand: "Cormorant Garamond", Georgia, serif;
+  --kaya-font-heading: "Playfair Display", Georgia, serif;
+  --kaya-font-body: "Manrope", Arial, sans-serif;
+  --kaya-weight-light:300;
+  --kaya-weight-regular:400;
+  --kaya-weight-medium:500;
+  --kaya-weight-semibold:600;
+  --kaya-weight-bold:700;
+  --kaya-size-h1:clamp(48px,5vw,64px);
+  --kaya-size-h2:clamp(30px,3.5vw,40px);
+  --kaya-size-h3:clamp(20px,2.2vw,26px);
+  --kaya-size-body:15px;
+  --kaya-size-nav:13px;
+  --kaya-size-button:13px;
+  --kaya-size-product:15px;
+  --kaya-size-price:15px;
+  --kaya-line-heading:1.2;
+  --kaya-line-body:1.6;
+  --kaya-letter-heading:-.02em;
+  --kaya-letter-nav:.02em;
+  --kaya-word-spacing:normal;
+  --kaya-paragraph-gap:1em;
+  --kaya-color-ink:#17252a;
+  --kaya-color-body:#303538;
+  --kaya-color-muted:#746e68;
+  --kaya-color-heading:#11191c;
+  --kaya-color-nav:#17252a;
+  --kaya-color-price:#b47b51;
+  --kaya-color-accent:#b47b51;
+  --kaya-color-button:#071b22;
+  --kaya-color-button-text:#fffefc;
+  --kaya-color-page:#fffefc;
+  --kaya-color-surface:#ffffff;
+  --kaya-color-footer:#f8e2d0;
+  --kaya-color-border:#e8d9ce;
+  --kaya-color-input:#fffefc;
+  --kaya-space-1:8px;
+  --kaya-space-2:16px;
+  --kaya-space-3:24px;
+  --kaya-space-4:40px;
+  --kaya-radius:2px;
+  --kaya-border:1px solid var(--kaya-color-border);
+  --kaya-shadow:0 8px 24px rgba(31,25,21,.06);
+}
+
+/* Shared type scale for customer-facing pages */
+body.page-home, body.page-help, body.page-account, body.page-login,
+body.page-signup, body.page-reset {
+  font-family:var(--kaya-font-body);
+  font-size:15px;
+  font-weight:400;
+  line-height:1.6;
+}
+
+.page-home h1, .page-help h1, .page-account h1, .page-login h1,
+.page-signup h1, .page-reset h1,
+.page-home h2, .page-help h2, .page-account h2, .page-login h2,
+.page-signup h2, .page-reset h2,
+.page-home h3, .page-help h3, .page-account h3, .page-login h3,
+.page-signup h3, .page-reset h3 {
+  font-family:var(--kaya-font-heading);
+  font-weight:500;
+  letter-spacing:-.02em;
+  line-height:1.2;
+}
+
+.page-home h1, .page-help h1, .page-account h1, .page-login h1,
+.page-signup h1, .page-reset h1 {
+  font-size:clamp(38px,5vw,64px);
+}
+.page-home h2, .page-help h2, .page-account h2, .page-login h2,
+.page-signup h2, .page-reset h2 {
+  font-size:clamp(29px,3.5vw,40px);
+}
+.page-home h3, .page-help h3, .page-account h3, .page-login h3,
+.page-signup h3, .page-reset h3 {
+  font-size:clamp(22px,2.4vw,28px);
+}
+
+.page-home .brand, .page-home .footer-brand, .page-help .help-brand,
+.page-account header .brand, .page-login .brand, .page-signup .brand,
+.page-reset .brand {
+  font-family:var(--kaya-font-brand);
+  font-size:clamp(31px,3vw,40px);
+  font-weight:600;
+  letter-spacing:.14em;
+  line-height:1;
+}
+.page-home header .brand img { display:block; width:142px; height:auto; }
+.page-home .footer-brand { font-size:34px; }
+.page-home .footer-brand img { display:block; width:145px; height:auto; }
+.page-home header nav a, .page-home .nav-submenu a, .page-home .drawer-link,
+.page-help .help-nav a, .page-account header a {
+  font-family:var(--kaya-font-body);
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+}
+.page-home header .header > nav > a { font-size:13px; font-weight:500; text-transform:none; letter-spacing:.02em; }
+.page-home .hero h1, .page-home .heading h2, .page-home .story h2,
+.page-home .newsletter h2, .page-home .drawer-head h2, .page-home .modal-info h2,
+.page-home .checkout-head h2, .page-home .confirmation-content h2,
+.page-home .contact-edit-copy h2, .page-home .testimonials-copy h2,
+.page-home .feedback-form h3 {
+  font-family:var(--kaya-font-heading);
+  font-weight:500;
+  letter-spacing:-.02em;
+}
+.page-home .hero h1 { font-size:clamp(40px,5vw,64px); line-height:1.08; }
+.page-home .showcase .hero-content h1 {
+  font-family:var(--kaya-font-heading);
+  font-size:clamp(48px,5vw,64px);
+  font-weight:500;
+  letter-spacing:-.02em;
+  line-height:1.08;
+}
+.page-home .heading h2, .page-home .story h2, .page-home .contact-edit-copy h2,
+.page-home .testimonials-copy h2, .page-home .modal-info h2,
+.page-home .checkout-head h2, .page-home .confirmation-content h2,
+.page-home .newsletter h2 { font-size:clamp(30px,3.5vw,40px); line-height:1.2; }
+.page-home .feedback-form h3, .page-home .drawer-head h2 {
+  font-size:clamp(22px,2.4vw,28px);
+}
+
+.page-home button, .page-home .btn, .page-home input, .page-home select,
+.page-home textarea, .page-help button, .page-help input, .page-help select,
+.page-help textarea, .page-account button, .page-account input,
+.page-account select, .page-login button, .page-login input,
+.page-signup button, .page-signup input, .page-reset button, .page-reset input {
+  font-family:var(--kaya-font-body);
+}
+.page-home .btn, .page-home button, .page-help button, .page-account button,
+.page-login button, .page-signup button, .page-reset button {
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+}
+.page-home .product-name, .page-home .product-card h3,
+.page-home .hero-rail-name, .page-home .look-pick-info > span {
+  font-family:var(--kaya-font-body);
+  font-size:15px;
+  font-weight:500;
+  line-height:1.4;
+}
+.page-home .product-price, .page-home .price, .page-home .hero-rail-price,
+.page-home .look-pick-info strong {
+  font-family:var(--kaya-font-body);
+  font-size:15px;
+  font-weight:600;
+  line-height:1.4;
+}
+.page-home .product .price { font-size:15px; font-weight:600; }
+.page-home .feedback-field label, .page-home .checkout-field label,
+.page-account label, .page-login label, .page-signup label, .page-reset label {
+  font-size:14px;
+  font-weight:600;
+}
+
+@media (max-width:700px) {
+  .page-home h1, .page-help h1, .page-account h1, .page-login h1,
+  .page-signup h1, .page-reset h1 { font-size:clamp(36px,9vw,48px); }
+  .page-home h2, .page-help h2, .page-account h2, .page-login h2,
+  .page-signup h2, .page-reset h2 { font-size:clamp(28px,7vw,34px); }
+  .page-home h3, .page-help h3, .page-account h3, .page-login h3,
+  .page-signup h3, .page-reset h3 { font-size:clamp(22px,5.5vw,26px); }
+  .page-home header .brand img { width:110px; }
+  .page-home .hero h1 { font-size:clamp(38px,9vw,48px); }
+  .page-home .showcase .hero-content h1 { font-size:clamp(36px,9vw,48px); }
+  .page-home .product-name, .page-home .product-card h3,
+  .page-home .hero-rail-name, .page-home .look-pick-info > span,
+  .page-home .product-price, .page-home .price,
+  .page-home .hero-rail-price, .page-home .look-pick-info strong { font-size:14px; }
+}
+
+/* Reference-matched visual system: soft white, peach and restrained copper */
+body.page-home, body.page-help, body.page-account, body.page-login,
+body.page-signup, body.page-reset {
+  background:var(--kaya-color-page);
+  color:var(--kaya-color-body);
+  font-size:var(--kaya-size-body);
+  line-height:var(--kaya-line-body);
+  word-spacing:var(--kaya-word-spacing);
+}
+.page-home h1, .page-help h1, .page-account h1, .page-login h1,
+.page-signup h1, .page-reset h1 {
+  color:var(--kaya-color-heading);
+  font-weight:var(--kaya-weight-medium);
+  font-size:var(--kaya-size-h1);
+  line-height:1.12;
+  letter-spacing:var(--kaya-letter-heading);
+}
+.page-home h2, .page-help h2, .page-account h2, .page-login h2,
+.page-signup h2, .page-reset h2 {
+  color:var(--kaya-color-heading);
+  font-weight:var(--kaya-weight-medium);
+  font-size:var(--kaya-size-h2);
+  line-height:var(--kaya-line-heading);
+  letter-spacing:var(--kaya-letter-heading);
+}
+.page-home h3, .page-help h3, .page-account h3, .page-login h3,
+.page-signup h3, .page-reset h3 {
+  color:var(--kaya-color-heading);
+  font-weight:var(--kaya-weight-medium);
+  font-size:var(--kaya-size-h3);
+  line-height:var(--kaya-line-heading);
+}
+.page-home header { background:var(--kaya-color-surface); border-color:var(--kaya-color-border); }
+.page-home header .header > nav > a { color:var(--kaya-color-nav); font-size:var(--kaya-size-nav); font-weight:var(--kaya-weight-medium); letter-spacing:var(--kaya-letter-nav); }
+.page-home .hero h1, .page-home .showcase .hero-content h1 {
+  color:#fffefc; font-family:var(--kaya-font-heading); font-size:var(--kaya-size-h1);
+  font-weight:var(--kaya-weight-medium); line-height:1.12; letter-spacing:var(--kaya-letter-heading);
+}
+.page-home .showcase .hero-content p:not(.eyebrow) { font-size:15px; line-height:1.65; }
+.page-home .heading h2, .page-home .story h2, .page-home .testimonials-copy h2,
+.page-home .contact-edit-copy h2, .page-home .feedback-form h3,
+.page-home .modal-info h2, .page-home .checkout-head h2,
+.page-home .confirmation-content h2, .page-home .drawer-head h2,
+.page-home .newsletter h2 {
+  font-family:var(--kaya-font-heading);
+  color:var(--kaya-color-heading);
+  font-weight:var(--kaya-weight-medium);
+  letter-spacing:var(--kaya-letter-heading);
+}
+.page-home .product-name, .page-home .product-card h3,
+.page-home .hero-rail-name, .page-home .look-pick-info > span {
+  color:var(--kaya-color-ink); font-family:var(--kaya-font-body);
+  font-size:var(--kaya-size-product); font-weight:var(--kaya-weight-medium); line-height:1.4;
+}
+.page-home .product .price, .page-home .hero-rail-price,
+.page-home .look-pick-info strong { color:var(--kaya-color-price); font-size:var(--kaya-size-price); font-weight:var(--kaya-weight-semibold); }
+.page-home .btn, .page-home .feedback-submit, .page-login button[type="submit"],
+.page-signup button[type="submit"], .page-reset button[type="submit"],
+.page-account .primary {
+  border-radius:var(--kaya-radius);
+  background:var(--kaya-color-button);
+  border-color:var(--kaya-color-button);
+  color:var(--kaya-color-button-text);
+  font-family:var(--kaya-font-body);
+  font-size:var(--kaya-size-button);
+  font-weight:var(--kaya-weight-semibold);
+  letter-spacing:.01em;
+}
+.page-home .btn:hover, .page-login button[type="submit"]:hover,
+.page-signup button[type="submit"]:hover, .page-reset button[type="submit"]:hover,
+.page-account .primary:hover { background:#17343b; border-color:#17343b; color:#fff; }
+.page-home .showcase .hero-content .btn { background:var(--kaya-color-button); border-color:var(--kaya-color-button); color:#fff; }
+.page-home .showcase .hero-content .btn:hover { background:#17343b; border-color:#17343b; color:#fff; }
+.page-home input, .page-home textarea, .page-home select,
+.page-help input, .page-help textarea, .page-help select,
+.page-account input, .page-login input, .page-signup input, .page-reset input {
+  border-color:var(--kaya-color-border); border-radius:var(--kaya-radius);
+  background:var(--kaya-color-input); font-family:var(--kaya-font-body); font-size:14px;
+}
+.page-home .feedback-form { background:var(--kaya-color-surface); border-color:var(--kaya-color-border); box-shadow:var(--kaya-shadow); }
+.page-home .feedback-field label, .page-home .checkout-field label,
+.page-account label, .page-login label, .page-signup label, .page-reset label {
+  color:var(--kaya-color-ink); font-size:13px; font-weight:var(--kaya-weight-semibold);
+}
+.page-help .help-wrap, .page-account .container, .page-login .card,
+.page-signup .card, .page-reset .card { color:var(--kaya-color-body); }
+.page-help .help-brand, .page-account header .brand,
+.page-login .brand, .page-signup .brand, .page-reset .brand { color:var(--kaya-color-heading); }
+.page-help .help-section h2, .page-help .help-intro h1 { font-family:var(--kaya-font-heading); }
+.page-home a:focus-visible, .page-home button:focus-visible,
+.page-help a:focus-visible, .page-help button:focus-visible,
+.page-account a:focus-visible, .page-account button:focus-visible {
+  outline-color:var(--kaya-color-accent);
+}
+
+@media (min-width:701px) and (max-width:1100px) {
+  :root { --kaya-size-h1:clamp(42px,5.2vw,56px); --kaya-size-h2:clamp(28px,3.6vw,36px); --kaya-size-body:15px; }
+  .page-home .product-name, .page-home .product-card h3,
+  .page-home .product .price, .page-home .hero-rail-name, .page-home .hero-rail-price { font-size:14px; }
+}
+@media (max-width:700px) {
+  :root { --kaya-size-h1:clamp(34px,9vw,44px); --kaya-size-h2:clamp(26px,7vw,32px); --kaya-size-h3:clamp(19px,5vw,23px); --kaya-size-body:14px; }
+  .page-home .showcase .hero-content h1 { font-size:var(--kaya-size-h1); }
+  .page-home .showcase .hero-content p:not(.eyebrow) { font-size:14px; }
+  .page-home .product-name, .page-home .product-card h3,
+  .page-home .product .price, .page-home .hero-rail-name, .page-home .hero-rail-price { font-size:14px; }
+}
+
+/* Frame the handwritten mark at the existing logo sizes and keep the preview intact. */
+.kaya-wordmark {
+  display: block;
+  width: fit-content;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.kaya-wordmark img {
+  display: block;
+  transform: scale(2.82) translateY(4.4%);
+  filter: brightness(1.06) contrast(1.55) saturate(.76);
+}
+
+/* Show only the handwritten mark and its flourish within the white header. */
+.page-home header .brand .kaya-wordmark {
+  position:relative;
+  width:auto;
+  height:78px;
+  aspect-ratio:520 / 380;
+  background:transparent;
+}
+.page-home header .brand .kaya-wordmark img {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:346.154%;
+  max-width:none;
+  height:auto;
+  transform:translate(-50%, -47.1%);
+}
+@media (max-width:1150px) {
+  .page-home header .brand .kaya-wordmark { height:66px; }
+}
+@media (max-width:620px) {
+  .page-home header .brand .kaya-wordmark { height:58px; }
+}

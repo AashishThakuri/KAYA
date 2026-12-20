@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Shop KAYA. Explore the details, available colours, sizes and styling advice for each piece.">
+  <title>Product | KAYA</title>
+  <script src="local-preview.js?v=3"></script>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="kaya-tab.svg">
+  <link rel="preload" href="montserrat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="cookie-consent.css">
+  <link rel="stylesheet" href="product-page.css?v=3">
+  <script src="cookie-consent.js" defer></script>
+  <script src="page-content.js?v=2"></script>
+</head>
+<body class="page-product">
+  <header class="masthead frame">
+    <div class="tools">
+      <a class="care" href="help.html#contact" aria-label="Customer care">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.8a9 9 0 0 1-13.5 7.8L3 21l1.4-4.5A9 9 0 1 1 21 11.8Z"/><path d="M8.5 8c.3-.4.7-.5 1 0l1.1 2c.2.4-.1.7-.7 1.3.5 1.1 1.6 2.2 2.9 2.8l.9-.9c.3-.3.5-.3.9-.1l1.9 1c.6.4.3 1.4-.2 1.8-2 1.7-5.5-.9-7.1-2.8C8 11.7 7 9.5 8.5 8Z"/></svg>
+        <span>Customer care</span>
+      </a>
+      <a class="wordmark" href="index.html" aria-label="KAYA home"><img src="kaya-logo-preview.png" alt="KAYA" width="1800" height="1050"></a>
+      <div class="shop-tools">
+        <a href="index.html?openSearch=1#new" aria-label="Search products">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7.5"/><path d="m16 16 5 5"/></svg>
+        </a>
+        <a id="bagLink" href="index.html?openBag=1#new" aria-label="Open shopping bag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15l1.2 14h-17L4.5 7Z"/><path d="M8.8 8V5.5a3.2 3.2 0 1 1 6.4 0V8"/></svg>
+          <span class="bag-name">Bag</span><span id="bagCount" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+    <nav class="navigation" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="index.html#wedding">Lookbook</a>
+      <a href="products.html">Our collections</a>
+      <a href="index.html#about">About KAYA</a>
+      <a href="login.html" class="account-link">My account</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="frame" id="productPage">
+    <p id="loadingState" class="page-state" role="status">Loading this piece…</p>
+    <section id="unavailable" hidden class="page-state">
+      <h1>This piece is unavailable</h1>
+      <p id="loadError"></p>
+      <a href="products.html">Return to the collection</a>
+    </section>
+    <div id="productView" hidden>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a><span>/</span><a href="products.html" id="collectionName">Collection</a><span>/</span><span id="currentName" aria-current="page"></span>
+      </nav>
+      <article class="piece">
+        <div class="gallery">
+          <button type="button" id="mainPhoto" aria-label="Enlarge product photograph" aria-haspopup="dialog"></button>
+          <div id="galleryThumbs" aria-label="Other views"></div>
+        </div>
+        <div class="purchase">
+          <h1 id="productTitle"></h1>
+          <div class="price-row"><span id="price"></span><s id="comparePrice" hidden></s></div>
+          <p class="price-note">Prices in NPR. Delivery charges calculated at checkout.</p>
+          <div class="options" id="options"></div>
+          <p class="stock-message" id="stockMessage" role="status"></p>
+          <div class="actions">
+            <button class="purchase-button" id="addToBag" type="button" disabled>Add to bag</button>
+            <button class="purchase-button" id="buyNow" type="button" disabled>Buy it now</button>
+            <a class="purchase-button" id="requestPrice" hidden>Request price</a>
+          </div>
+          <div class="disclosures">
+            <details open>
+              <summary>Product details</summary>
+              <p id="productDescription"></p>
+            </details>
+            <details>
+              <summary>Contact our stylist</summary>
+              <p>Need help with fit, colour or styling? <a id="stylist">Email our stylist</a> with your questions about this piece.</p>
+            </details>
+            <details>
+              <summary>Product declaration</summary>
+              <p id="productDeclaration">Colours can vary slightly with lighting and screen settings. Check the product details for the pieces included.</p>
+            </details>
+            <details>
+              <summary>Shipping &amp; returns</summary>
+              <p>Enter your address at checkout to see delivery availability and fees. For an exchange or return, contact KAYA before sending the item back.</p>
+              <p><a href="policies.html#shipping">Shipping policy</a> &nbsp; / &nbsp; <a href="policies.html#returns">Returns &amp; exchanges</a></p>
+            </details>
+          </div>
+          <div class="share">
+            <span>Share</span>
+            <a id="shareFacebook" aria-label="Share on Facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22V13h3l.5-3.5H14V7c0-1 .4-1.7 1.9-1.7h1.9V2.2a24 24 0 0 0-2.8-.2c-3.2 0-5 1.9-5 5.3v2.2H7V13h3v9Z"/></svg></a>
+            <a id="shareWhatsApp" aria-label="Share on WhatsApp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" class="stroke" aria-hidden="true"><path d="M21 11.8a9 9 0 0 1-13.5 7.8L3 21l1.4-4.5A9 9 0 1 1 21 11.8Z"/><path d="M8 8.4c.5-.7 1.1-.7 1.5 0l.9 1.7c.1.4-.1.7-.6 1a6.4 6.4 0 0 0 3.1 3l.9-1.1 2.3 1.2c.7.4.4 1.1-.2 1.7-2 1.5-5.6-1.2-7-3-1.1-1.4-1.8-3.3-.9-4.5Z"/></svg></a>
+            <button type="button" id="copyLink" aria-label="Copy product link"><svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4M8 9 5 12a4.8 4.8 0 0 0 7 7l3-3M9 8l3-3a4.8 4.8 0 0 1 7 7l-3 3"/></svg></button>
+          </div>
+        </div>
+      </article>
+      <section id="related" hidden aria-labelledby="relatedTitle">
+        <h2 id="relatedTitle">You may also like</h2>
+        <div id="relatedGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="closing frame">
+    <a class="wordmark" href="index.html" aria-label="Back to KAYA"><img src="kaya-logo-preview.png" alt="KAYA" width="1800" height="1050"></a>
+    <nav aria-label="More from KAYA">
+      <a href="https://www.instagram.com/the_sayuri_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="help.html#faq">Customer care</a>
+      <a href="policies.html#terms">Policies</a>
+    </nav>
+    <small>© 2026 KAYA. All rights reserved.</small>
+  </footer>
+
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <form method="dialog"><button aria-label="Close" class="close" type="submit" autofocus>×</button></form>
+    <h2 id="panelTitle"></h2>
+    <div id="panelBody"></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script>const db=window.kayaPreview || window.supabase?.createClient("https://bysyazxksjftzolldrnr.supabase.co","sb_publishable_iLSc1qN-ANRT1KtAKw8Lvg_rgQyd7e_");</script>
+  <script src="product-lookbook.js?v=5"></script>
+  <script src="product-photos.js"></script>
+  <script src="product-page.js?v=4"></script>
+</body>
+</html>
+

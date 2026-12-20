@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | KAYA</title>
+<script src="local-preview.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5f0;color:#29251f;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{background:white;width:100%;max-width:460px;padding:42px;border:1px solid #e8e2d8}
+.brand{text-align:center;font-family:Georgia,serif;font-size:36px;letter-spacing:5px;margin-bottom:8px}
+.subtitle{text-align:center;color:#82796e;font-size:13px;margin-bottom:30px}
+h1{font-family:Georgia,serif;font-size:26px;font-weight:400;text-align:center}
+label{display:block;font-size:12px;margin:17px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ded9d0;background:#fff;font-size:14px}
+button{width:100%;padding:15px;margin-top:24px;background:#29251f;color:white;border:0;cursor:pointer;letter-spacing:1px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.message{font-size:13px;line-height:1.6;margin-top:18px;text-align:center}
+.login{text-align:center;font-size:13px;margin-top:22px}
+a{color:#806344}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px}
+.toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:5px;background:transparent;color:#806344;letter-spacing:0}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* KAYA design system */
+body{background:#f8f5ef;color:#2b2523;font-family:'Manrope',Arial,sans-serif;font-size:16px;line-height:1.5}
+.card{border-color:#e5ddd2}
+.brand{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}
+h1{font-family:'Playfair Display',Georgia,serif;font-weight:500}
+h1{font-size:32px;margin:0 0 8px}
+.subtitle{color:#6b6158;font-size:12px;letter-spacing:.08em}
+label{font-size:14px;font-weight:600}
+input{min-height:48px;font:400 16px 'Manrope',Arial,sans-serif;border-radius:2px;border-color:#d9d0c4}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #6e3044;outline-offset:2px}
+button.primary,#submitButton{min-height:48px;border-radius:2px;background:#6e3044;font:600 14px 'Manrope',Arial,sans-serif;letter-spacing:0}
+button.primary:hover,#submitButton:hover{background:#55222f}
+.password-wrap input{padding-right:72px}
+.toggle{min-width:56px;min-height:44px;right:4px;font:600 14px 'Manrope',Arial,sans-serif;color:#806344}
+.message,.links,.login,.forgot{font-size:14px}
+.message:empty{display:none}
+a{color:#6e3044}
+@media(max-width:480px){body{padding:12px}.card{padding:28px 20px}}
+</style>
+<link rel="icon" type="image/svg+xml" sizes="any" href="kaya-tab.svg">
+<link rel="stylesheet" href="sayuri-editorial.css">
+<link rel="stylesheet" href="kaya-ui-polish.css">
+<link rel="stylesheet" href="kaya-typography.css">
+<script src="cookie-consent.js" defer></script>
+<script src="page-content.js" defer></script>
+</head>
+<body class="page-signup">
+<main class="card">
+<div class="brand">KAYA</div>
+<div class="subtitle">Customer account</div>
+<h1>Create your account</h1>
+
+<form id="signupForm">
+<label for="fullName">Full Name</label>
+<input id="fullName" required autocomplete="name">
+
+<label for="email">Email Address</label>
+<input id="email" type="email" required autocomplete="email">
+
+<label for="phone">Phone Number</label>
+<input id="phone" type="tel" required autocomplete="tel">
+
+<label for="password">Password</label>
+<div class="password-wrap">
+<input id="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="passwordHint">
+<button class="toggle" type="button" data-toggle="password">Show</button>
+</div>
+
+<small id="passwordHint" style="display:block;margin-top:6px;font-size:12px;color:#6b6158">Use at least 8 characters.</small>
+
+<label for="confirmPassword">Confirm Password</label>
+<div class="password-wrap">
+<input id="confirmPassword" type="password" required minlength="8" autocomplete="new-password">
+<button class="toggle" type="button" data-toggle="confirmPassword">Show</button>
+</div>
+
+<button id="submitButton" type="submit">Create account</button>
+<div class="message" id="message" role="status" aria-live="polite"></div>
+</form>
+
+<div class="login">Already have an account? <a href="login.html">Sign in</a></div>
+</main>
+
+<script>
+if (!window.kayaPreview) {
+const SUPABASE_URL = "https://bysyazxksjftzolldrnr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iLSc1qN-ANRT1KtAKw8Lvg_rgQyd7e_";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// Nepal mobile number check: 10 digits starting 96, 97 or 98, optionally with +977.
+function isValidNepalMobile(value) {
+  const cleaned = String(value || "").replace(/[\s-]/g, "");
+  return /^(?:\+?977)?9[678]\d{8}$/.test(cleaned);
+}
+const PHONE_ERROR = "Please enter a valid Nepal mobile number, for example 9812345678.";
+
+const form = document.getElementById("signupForm");
+const message = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+
+document.querySelectorAll("[data-toggle]").forEach(button => {
+  button.addEventListener("click", () => {
+    const field = document.getElementById(button.dataset.toggle);
+    field.type = field.type === "password" ? "text" : "password";
+    button.textContent = field.type === "password" ? "Show" : "Hide";
+  });
+});
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const fullName = document.getElementById("fullName").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (!fullName || !email || !phone) {
+    message.textContent = "Please complete all fields.";
+    return;
+  }
+
+  if (!isValidNepalMobile(phone)) {
+    message.textContent = PHONE_ERROR;
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "Password must contain at least 8 characters.";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Creating account...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone
+        },
+        emailRedirectTo: new URL("index.html", window.location.href).href
+      }
+    });
+
+    if (error) throw error;
+
+    message.textContent =
+      "Registration successful. Please check your email and verify your account before signing in.";
+
+    form.reset();
+
+  } catch (error) {
+    message.textContent = error.message || "Registration failed. Please try again.";
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Create account";
+  }
+});
+}
+</script>
+</body>
+</html>

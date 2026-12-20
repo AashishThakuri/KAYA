@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account | KAYA</title>
+<meta name="theme-color" content="#fffdfb">
+<link rel="icon" type="image/svg+xml" sizes="any" href="kaya-tab.svg">
+<script src="local-preview.js?v=2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kaya-typography.css?v=4">
+<link rel="stylesheet" href="account.css">
+<script src="cookie-consent.js?v=3" defer></script>
+<script src="page-content.js?v=2" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+</head>
+<body class="page-account account-page">
+<header class="account-header">
+  <a class="brand" href="index.html" aria-label="KAYA home">
+    <span class="kaya-wordmark"><img src="kaya-handwritten-preview.png" alt="KAYA"></span>
+  </a>
+  <a class="shop-link" href="index.html">
+    <span>Continue shopping</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>
+  </a>
+</header>
+
+<main class="account-layout">
+  <figure class="account-portrait">
+    <svg aria-hidden="true" width="0" height="0" focusable="false">
+      <defs>
+        <clipPath id="portrait-arch" clipPathUnits="objectBoundingBox">
+          <path d="M0 1V.323 Q0 .276 .058 .253 Q.03 .158 .187 .147 Q.198 .089 .31 .077 Q.435 .06 .5 0 Q.565 .06 .69 .077 Q.802 .089 .813 .147 Q.97 .158 .942 .253 Q1 .276 1 .323 V1 Z"/>
+        </clipPath>
+        <clipPath id="portrait-wide" clipPathUnits="objectBoundingBox">
+          <path d="M0 .12 Q.045 .11 .05 0 H.95 Q.955 .11 1 .12 V.88 Q.955 .89 .95 1 H.05 Q.045 .89 0 .88 Z"/>
+        </clipPath>
+      </defs>
+    </svg>
+    <img id="accountPortrait" src="kaya-about-lehenga-14666123.jpg" width="1400" height="2100" fetchpriority="high" alt="A bride in an embroidered red and gold lehenga seated at a carved wooden doorway">
+  </figure>
+  <div class="account-content">
+    <svg class="lotus" aria-hidden="true" viewBox="0 0 126 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M63 34C50 23 57 14 63 6C69 14 76 23 63 34Z"/>
+      <path d="M63 16v17m-8-12c-4-4-8-6-13-7 2 12 7 19 21 20-15 4-22-1-28-7 4-1 8-1 12 0m24-6c4-4 8-6 13-7-2 12-7 19-21 20 15 4 22-1 28-7-4-1-8-1-12 0"/>
+      <path d="M55 35c-20 9-28-15-43-8m59 8c20 9 28-15 43-8M34 33c-6 0-10 2-15-2 4-2 9-1 15 2Zm58 0c6 0 10 2 15-2-4-2-9-1-15 2Z"/>
+      <path fill="currentColor" stroke="none" d="m63 36 2.6 3-2.6 3-2.6-3zM7 25l3 2.5L7 30l-3-2.5zm112 0 3 2.5-3 2.5-3-2.5z"/>
+    </svg>
+    <h1 id="accountTitle">My account</h1>
+    <nav class="account-tabs" aria-label="My account" role="tablist">
+      <button type="button" id="profileTab" role="tab" data-section="profile" aria-controls="profile" aria-selected="true" class="active">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1a8 5.5 0 0 1 16 0v1"/></svg>
+        <span>Profile</span>
+      </button>
+      <button type="button" id="ordersTab" role="tab" data-section="orders" aria-controls="orders" aria-selected="false" tabindex="-1">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>
+        <span>Orders</span>
+      </button>
+      <button type="button" id="securityTab" role="tab" data-section="security" aria-controls="security" aria-selected="false" tabindex="-1">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg>
+        <span>Security</span>
+      </button>
+    </nav>
+
+    <div class="account-panes">
+      <section class="section active" id="profile" role="tabpanel" aria-labelledby="profileTab">
+        <form id="profileForm">
+          <label for="fullName">Full name</label>
+          <input id="fullName" autocomplete="name" placeholder="Enter your full name" required>
+          <label for="email">Email address</label>
+          <input id="email" type="email" autocomplete="email" disabled>
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" autocomplete="tel" placeholder="e.g. 9812345678">
+          <button class="primary" id="saveProfile" type="submit">Save changes</button>
+          <div class="message" id="profileMessage" role="status"></div>
+        </form>
+      </section>
+
+      <section class="section" id="orders" role="tabpanel" aria-labelledby="ordersTab" tabindex="0">
+        <div id="ordersList" aria-live="polite"><p class="empty">Loading your orders…</p></div>
+        <div id="emptyOrders" hidden>
+          <svg aria-hidden="true" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M9 15h30l3 28H6l3-28ZM17 19v-8a7 7 0 0 1 14 0v8"/>
+            <path d="M24 35q-6-6 0-12 6 6 0 12Zm0 0q-7 0-9-7l5 2m4 5q7 0 9-7l-5 2"/>
+          </svg>
+          <p class="empty">You have not placed any orders yet.</p>
+          <a class="browse" href="products.html">Browse the collection</a>
+        </div>
+      </section>
+
+      <section class="section" id="security" role="tabpanel" aria-labelledby="securityTab">
+        <form id="passwordForm">
+          <label for="newPassword">New password</label>
+          <input id="newPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+          <label for="confirmPassword">Confirm new password</label>
+          <input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
+          <button class="primary" id="changePassword" type="submit">Update password</button>
+          <div class="message" id="securityMessage" role="status"></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="heading account-note">
+      <p id="accountScope"></p>
+      <button type="button" class="logout" id="logoutButton">Sign out</button>
+    </div>
+  </div>
+</main>
+
+<footer class="account-footer">
+  <small>© 2026 KAYA</small>
+  <nav class="account-links" aria-label="Customer service">
+    <a href="help.html">Help</a>
+    <a href="policies.html">Policies</a>
+  </nav>
+</footer>
+
+<script>
+const SUPABASE_URL = "https://bysyazxksjftzolldrnr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_iLSc1qN-ANRT1KtAKw8Lvg_rgQyd7e_";
+
+const db = window.kayaPreview || window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// Nepal mobile number check: 10 digits starting 96, 97 or 98, optionally with +977.
+function isValidNepalMobile(value) {
+  const cleaned = String(value || "").replace(/[\s-]/g, "");
+  return /^(?:\+?977)?9[678]\d{8}$/.test(cleaned);
+}
+const PHONE_ERROR = "Please enter a valid Nepal mobile number, for example 9812345678.";
+
+let currentUser = null;
+
+const profileMessage = document.getElementById("profileMessage");
+const securityMessage = document.getElementById("securityMessage");
+
+const tabs = document.querySelector(".account-tabs");
+function showSection(tab) {
+  for (const item of tabs.querySelectorAll("[data-section]")) {
+    const active = item === tab;
+    item.classList.toggle("active", active);
+    item.setAttribute("aria-selected", String(active));
+    item.tabIndex = active ? 0 : -1;
+    document.getElementById(item.dataset.section).classList.toggle("active", active);
+  }
+}
+tabs.addEventListener("click", event => {
+  const tab = event.target.closest("[data-section]");
+  if (tab) showSection(tab);
+});
+tabs.addEventListener("keydown", event => {
+  const items = Array.from(tabs.querySelectorAll("[data-section]"));
+  const at = items.indexOf(event.target);
+  if (at < 0) return;
+  const next = {
+    Home: 0, End: items.length - 1,
+    ArrowLeft: (at + items.length - 1) % items.length,
+    ArrowRight: (at + 1) % items.length
+  }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  showSection(items[next]);
+  items[next].focus();
+});
+
+async function initializeAccount() {
+  const { data, error } = await db.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  currentUser = data.user;
+  loadOrders();
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("full_name,email,phone,role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (profileError) {
+    profileMessage.textContent = "Could not load your profile: " + profileError.message;
+    return;
+  }
+
+  document.getElementById("fullName").value = profile.full_name || "";
+  document.getElementById("email").value = profile.email || currentUser.email || "";
+  document.getElementById("phone").value = profile.phone || "";
+}
+
+async function loadOrders() {
+  const container = document.getElementById("ordersList");
+
+  const { data, error } = await db
+    .from("orders")
+    .select("id,created_at,total_amount,payment_method,payment_status,order_status")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML = '<p class="empty">Unable to load orders. Please try again later.</p>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.replaceChildren();
+    document.getElementById("emptyOrders").hidden = false;
+    return;
+  }
+
+  container.replaceChildren();
+
+  const methods = {cod:"Cash on delivery", bank_transfer:"Bank transfer", esewa:"eSewa", khalti:"Khalti"};
+  data.forEach(order => {
+    const card = document.createElement("div");
+    card.className = "order";
+
+    const top = document.createElement("div");
+    top.className = "order-top";
+
+    const number = document.createElement("strong");
+    number.textContent = "Order #" + String(order.id).slice(0, 8).toUpperCase();
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = (order.order_status || "Pending").replaceAll("_", " ");
+
+    const details = document.createElement("p");
+    details.textContent = order.created_at
+      ? new Date(order.created_at).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"})
+      : "Date unavailable";
+
+    const total = document.createElement("span");
+    total.textContent = "NPR " +
+      Number(order.total_amount || 0).toLocaleString("en-IN");
+    top.append(number, total);
+
+    const payment = document.createElement("p");
+    const method = methods[order.payment_method] || order.payment_method || "Payment method unavailable";
+    payment.textContent = method + " · " + (order.payment_status || "Pending").replaceAll("_", " ");
+
+    const summary = document.createElement("div");
+    summary.className = "order-top";
+    summary.append(details, status);
+    card.append(top, summary, payment);
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("profileForm").addEventListener("input", () => {
+  profileMessage.textContent = "";
+});
+document.getElementById("profileForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = document.getElementById("saveProfile");
+  button.disabled = true;
+  const label = button.textContent;
+  button.textContent = "Saving…";
+  profileMessage.textContent = "";
+  profileMessage.removeAttribute("data-success");
+
+  try {
+    const fullName = document.getElementById("fullName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if (phone && !isValidNepalMobile(phone)) {
+      profileMessage.textContent = PHONE_ERROR;
+      return;
+    }
+
+    const { error } = await db
+      .from("profiles")
+      .update({
+        full_name: fullName,
+        phone: phone
+      })
+      .eq("id", currentUser.id);
+
+    if (error) throw error;
+
+    profileMessage.setAttribute("data-success", "");
+    profileMessage.textContent = "Profile updated successfully.";
+
+  } catch (error) {
+    profileMessage.textContent = error.message || "Could not update profile.";
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+});
+
+document.getElementById("passwordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const password = document.getElementById("newPassword").value;
+  const confirmation = document.getElementById("confirmPassword").value;
+  const button = document.getElementById("changePassword");
+  securityMessage.removeAttribute("data-success");
+
+  if (password.length < 8) {
+    securityMessage.textContent = "Password must contain at least 8 characters.";
+    return;
+  }
+
+  if (password !== confirmation) {
+    securityMessage.textContent = "Passwords do not match.";
+    return;
+  }
+
+  button.disabled = true;
+  const label = button.textContent;
+  button.textContent = "Updating…";
+
+  try {
+    const { error } = await db.auth.updateUser({ password });
+
+    if (error) throw error;
+
+    securityMessage.setAttribute("data-success", "");
+    securityMessage.textContent = "Password updated successfully.";
+    event.target.reset();
+
+  } catch (error) {
+    securityMessage.textContent = error.message || "Password update failed.";
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+
+  if (error) {
+    alert("Could not sign out: " + error.message);
+    return;
+  }
+
+  window.location.replace("login.html");
+});
+
+initializeAccount();
+</script>
+
+</body>
+</html>

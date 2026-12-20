@@ -1,0 +1,24 @@
+table_name,column_name,data_type
+categories,id,uuid
+categories,name,text
+categories,slug,text
+categories,is_active,boolean
+categories,created_at,timestamp with time zone
+product_images,id,uuid
+product_images,product_id,uuid
+product_images,image_url,text
+product_images,display_order,integer
+product_variants,id,uuid
+product_variants,product_id,uuid
+product_variants,size,text
+product_variants,colour,text
+product_variants,stock,integer
+products,id,uuid
+products,category_id,uuid
+products,name,text
+products,description,text
+products,price,numeric
+products,compare_at_price,numeric
+products,sku,text
+products,status,text
+products,created_at,timestamp with time zone

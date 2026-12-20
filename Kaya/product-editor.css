@@ -1,0 +1,111 @@
+/* Product photos and size runs use the available panel width, including beside the sidebar. */
+#productForm {container:product-editor / inline-size}
+#productForm .form-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+#productForm .form-grid > * {min-width:0}
+#productForm .full {grid-column:1/-1}
+#productForm .editor-head, #productForm .variant-footer, #productForm .size-tools {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+#productForm .editor-head {justify-content:space-between; margin:22px 0 10px}
+#productForm .editor-head h3 {font-size:16px; line-height:1.4; font-weight:650; margin:0}
+#productForm .editor-link {
+  min-height:30px; padding:0; color:var(--admin-accent); background:none;
+  text-decoration:underline; text-underline-offset:3px; font-size:13px;
+}
+#productForm .editor-link:hover {color:var(--admin-ink)}
+#productForm .photo-drop {
+  display:flex; position:relative; align-items:center; justify-content:center; gap:12px;
+  border:1px dashed #cdb7a1; padding:22px 12px; margin:0; background:#fbf7f1;
+  color:#655b53; cursor:pointer; font-size:14px; font-weight:400; letter-spacing:0;
+}
+#productForm .photo-drop:hover, #productForm .photo-drop:focus-within, #productForm .photo-drop.dragging {
+  border-color:var(--admin-accent); background:#f5eade;
+}
+#productForm .photo-drop:focus-within {outline:2px solid var(--admin-accent); outline-offset:2px}
+#productForm .photo-drop svg {width:25px; color:var(--admin-accent)}
+#productForm .photo-drop input {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+#productForm .photo-drop strong {color:#89462f; font-weight:650}
+#productForm .photo-drop small {font-size:12px; color:#70645b; border-left:1px solid #ddcdbf; padding-left:12px}
+#productForm .editor-note, #productForm .editor-error, #variantSummary {
+  color:#70675d; font-size:12px; line-height:1.55; margin:8px 0 0; overflow-wrap:anywhere;
+}
+#productForm #photoStatus {color:#755039}
+#productForm .editor-error {color:#962826}
+#productForm :is(.product-gallery-manager,.editor-note,.editor-error,.photo-controls):empty {display:none}
+#productForm .product-gallery-manager {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(154px,100%),1fr)); gap:10px}
+#productForm :is(.photo-tile,.product-gallery-item) {position:relative; min-width:0; padding:7px; border:1px solid var(--admin-line); background:white}
+#productForm :is(.photo-tile,.product-gallery-item) img {
+  display:block; width:100%; height:150px; object-fit:contain; background:#f5efe7;
+}
+#productForm .photo-tile.main-photo, #productForm .product-gallery-item.primary {border-color:var(--admin-accent)}
+#productForm .photo-caption {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:7px 0 2px; color:#473a30; font-size:13px}
+#productForm .photo-hint {font-size:12px; color:#7d5442}
+#productForm .photo-filename {display:block; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font-size:12px; color:#786957}
+#productForm .photo-controls {display:flex; gap:4px; margin-top:7px}
+#productForm .photo-controls button, #productForm .photo-remove, #productForm .gallery-actions button {
+  min-height:32px; min-width:30px; font-size:12px; padding:4px 6px; flex:auto;
+}
+#productForm .photo-controls button, #productForm .photo-remove {
+  background:#fffdf9; border:1px solid var(--admin-line); color:var(--admin-ink);
+}
+#productForm .photo-remove {position:absolute; top:10px; right:10px; font-size:20px; line-height:1}
+#productForm .photo-controls button:enabled:hover, #productForm .photo-remove:hover {border-color:var(--admin-accent)}
+#productForm .variant-manager {background:#faf7f2; padding:16px; border-color:var(--admin-line)}
+#productForm .size-tools {margin-bottom:14px; gap:10px 18px}
+#sizeContext {font-size:13px; font-weight:600; color:#594d42; overflow-wrap:anywhere}
+#quickSizes {display:flex; flex-wrap:wrap; gap:6px}
+#productForm .size-shortcut {
+  min-height:37px; min-width:40px; padding:6px 11px; font-size:13px; font-weight:600;
+  border:1px solid #d7c7b9; background:#fffefa; color:var(--admin-ink);
+}
+#productForm .size-shortcut:enabled:hover {color:#fff; background:#8e4e3b; border-color:#8e4e3b}
+.page-admin #app #productForm .size-shortcut:disabled {background:#ecdfd2; border-color:#dcc5b1; color:#774531}
+#productForm :is(.variant-heading,.variant-row) {
+  display:grid; grid-template-columns:minmax(92px,.9fr) minmax(120px,1.25fr) minmax(76px,.65fr) minmax(172px,1.35fr) 40px;
+  align-items:center; gap:10px;
+}
+#productForm .variant-heading {padding:0; color:#61574d; letter-spacing:0; font-size:12px}
+#productForm .variant-row {margin:7px 0 0}
+#productForm .variant-row label {min-width:0; margin:0; font-size:12px; color:#655b53; letter-spacing:0}
+#productForm .variant-row label > span:first-child {display:none}
+#productForm .variant-row :is(input,select) {
+  width:100%; min-width:0; min-height:43px; height:43px; padding:8px 9px; font:400 14px/1.3 'DM Sans',Arial,sans-serif;
+}
+#productForm .photo-select {display:flex; align-items:center; gap:6px; min-width:0}
+#productForm .variant-preview {height:43px; width:33px; flex:none; object-fit:cover; background:#f5efe7}
+#productForm .variant-photo {text-overflow:ellipsis; flex:1}
+#productForm .remove-variant {
+  display:grid; place-items:center; min-width:40px; min-height:42px;
+  padding:0; border:none; background:transparent; color:#935342; grid-column:auto;
+}
+#productForm .remove-variant svg {width:20px}
+#productForm .remove-variant:hover {color:#862b21; background:#f3e2d9}
+#productForm .variant-footer {margin-top:12px; justify-content:space-between}
+#productForm #addVariantRow {margin:0; min-height:38px; padding:7px 12px; font-size:13px}
+#productForm #variantSummary {margin:0}
+@container product-editor (max-width:600px) {
+  #productForm .photo-drop {flex-direction:column; gap:5px; padding:16px 6px}
+  #productForm .photo-drop small {border:0; padding:0}
+  #productForm .variant-manager {padding:12px}
+  #productForm .variant-heading {display:none}
+  #productForm .variant-row {grid-template-columns:1fr 1.3fr .8fr; align-items:end; gap:9px; padding:12px 0; border-top:1px solid #e3d9cd}
+  #productForm .variant-row label > span:first-child {display:block; margin-bottom:4px}
+  #productForm .variant-row .variant-stock {grid-column:auto}
+  #productForm .photo-picker {grid-column:1 / 3}
+  #productForm .remove-variant {grid-column:3; justify-self:end}
+  #productForm .variant-footer {margin-top:3px}
+  #productForm :is(input,select,textarea), #productForm .variant-row :is(input,select) {font-size:16px}
+}
+@container product-editor (max-width:465px) {
+  #productForm .form-grid {grid-template-columns:minmax(0,1fr)}
+  #productForm .product-gallery-manager {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #productForm .photo-controls {flex-wrap:wrap}
+  #productForm .photo-controls button:first-child {width:100%}
+}
+@container product-editor (max-width:350px) {
+  #productForm .variant-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #productForm .photo-picker {grid-column:1/-1; grid-row:3}
+  #productForm .remove-variant {grid-column:2; grid-row:2}
+  #productForm .form-actions {flex-wrap:wrap}
+}
+
